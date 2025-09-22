@@ -1,0 +1,35 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { MapPin, Users } from 'lucide-react';
+
+const OrganizerEventCard = ({ event, isPast = false }) => {
+  const CardContent = (
+    <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-4 flex items-center gap-4">
+      <img src={event.imageData} alt={event.eventName} className="w-20 h-20 rounded-md object-cover" />
+      <div className="flex-grow">
+        <p className="text-sm text-gray-500">{new Date(`${event.startDate}T${event.startTime}`).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</p>
+        <h3 className="text-lg font-bold text-slate-800">{event.eventName}</h3>
+        <div className="flex items-center gap-2 text-sm text-gray-600 mt-1">
+          <MapPin size={14} /> <span>{event.location}</span>
+        </div>
+        <div className="flex items-center gap-2 text-sm text-gray-600">
+          <Users size={14} /> <span>{event.ticketsSold || 0} guests</span>
+        </div>
+      </div>
+      {!isPast && (
+        <Link to={`/organizer/event/${event.id}/edit`} 
+          state={{ mode: 'edit', event: event }} className="ml-auto text-sm font-semibold text-slate-700 hover:text-black">
+          Manage Event &rarr;
+        </Link>
+      )}
+    </div>
+  );
+
+  return isPast ? (
+    <Link to={`/organizer/event/${event.id}/analytics`}>{CardContent}</Link>
+  ) : (
+    CardContent
+  );
+};
+
+export default OrganizerEventCard;

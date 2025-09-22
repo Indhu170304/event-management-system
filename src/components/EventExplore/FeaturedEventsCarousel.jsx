@@ -1,0 +1,57 @@
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Navigation, Pagination, Autoplay } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/navigation';
+import 'swiper/css/pagination';
+import { Link } from 'react-router-dom';
+
+const FeatureEventsCarousel = ({ events }) => {
+  const upcomingEvents = [...events]
+    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .slice(0, 4);
+
+  return (
+    <div className="h-[500px] w-full bg-gradient-to-b from-[#8b5cf6] to-[#1f0736] flex items-center justify-center">
+      <Swiper
+        modules={[Navigation, Pagination, Autoplay]}
+        spaceBetween={0}
+        slidesPerView={1}
+        navigation
+        pagination={{ clickable: true }}
+        loop={true}
+        autoplay={{
+          delay: 4000,
+          disableOnInteraction: false,
+        }}
+        className="h-full w-full"
+      >
+        {upcomingEvents.map((event) => (
+          <SwiperSlide key={event.id}>
+            <div className="h-full w-full flex flex-col md:flex-row items-center justify-center p-8 text-white">
+              <div className="md:w-1/2 flex justify-center mb-4 md:mb-0">
+                <img
+                  src={event.imageUrl}
+                  alt={event.title}
+                  className="w-full max-w-sm h-64 object-cover rounded-lg shadow-lg"
+                />
+              </div>
+              <div className="md:w-1/2 text-center md:text-left max-w-xl md:pl-8">
+                <h2 className="text-4xl font-bold mb-2">{event.title}</h2>
+                <p className="text-lg mb-1">By {event.organizer}</p>
+                <p className="text-md font-light mb-4">{event.description}</p>
+                <Link to={`/event/${event.id}`} className="border border-white px-6 py-2 rounded-md hover:bg-white hover:text-black transition-colors duration-300">
+                  Learn More
+                </Link>
+              </div>
+            </div>
+          </SwiperSlide>
+        ))}
+      </Swiper>
+    </div>
+  );
+};
+export default FeatureEventsCarousel ;
+
+
+
+// 1f0736

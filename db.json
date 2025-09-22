@@ -1,0 +1,150 @@
+{
+  "events": [
+    {
+      "id": "p1s2",
+      "eventName": "Classic Movie Night: Retro Rewind",
+      "startDate": "2025-09-19",
+      "startTime": "19:00",
+      "endDate": "2025-09-19",
+      "endTime": "22:00",
+      "location": "Sathyam Cinemas, Chennai",
+      "description": "A special screening of timeless classics from the golden age of cinema.",
+      "ticketType": "paid",
+      "ticketPrice": 300,
+      "category": "Entertainment & Arts",
+      "organizerId": "0f00",
+      "organizer": "Cinema Paradiso Club",
+      "imageData": "https://images.unsplash.com/photo-1589561253898-768105ca91a8?q=80&w=2069&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "isRegistered": true,
+      "capacityType": "unlimited",
+      "capacityValue": null,
+      "ticketsSold": 1251
+    },
+    {
+      "id": "e79c",
+      "eventName": "Violet - Live in Concert",
+      "startDate": "2025-09-15",
+      "startTime": "18:30",
+      "endDate": "2025-09-15",
+      "endTime": "21:30",
+      "location": "Chill SEZ IT Park, Coimbatore",
+      "description": "An electrifying evening with the sensational artist Violet. Get ready to be mesmerized!",
+      "ticketType": "paid",
+      "ticketPrice": 499,
+      "category": "Entertainment & Arts",
+      "organizer": "Groove Masters",
+      "imageData": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8N3x8bXVzaWN8ZW58MHx8MHx8fDA%3D",
+      "isRegistered": true,
+      "capacityType": "limited",
+      "organizerId": "0f01",
+      "capacityValue": 50,
+      "ticketsSold": 32
+    },
+    {
+      "id": "a1b2",
+      "eventName": "Future of AI & ML",
+      "startDate": "2025-09-22",
+      "startTime": "09:00",
+      "endDate": "2025-09-22",
+      "endTime": "17:00",
+      "location": "Tidel Park, Chennai",
+      "description": "A deep dive into the future of AI with industry-leading experts and researchers.",
+      "ticketType": "paid",
+      "ticketPrice": 1500,
+      "category": "Technology",
+      "organizer": "Tech Innovators",
+      "imageData": "https://images.unsplash.com/photo-1611956425642-d5a8169abd63?q=80&w=1211&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "isRegistered": false,
+      "capacityType": "limited",
+      "capacityValue": 99,
+      "ticketsSold": 101,
+      "organizerId": "0f01"
+    },
+    {
+      "id": "c3d4",
+      "eventName": "Organic Farmers Market",
+      "startDate": "2025-09-28",
+      "startTime": "08:00",
+      "endDate": "2025-09-28",
+      "endTime": "13:00",
+      "location": "Besant Nagar, Chennai",
+      "description": "Discover fresh, locally-grown organic produce and artisanal goods.",
+      "ticketType": "free",
+      "ticketPrice": 0,
+      "category": "Community",
+      "organizerId": "0f00",
+      "organizer": "Namma Chennai",
+      "imageData": "https://i.pinimg.com/1200x/6a/e1/ee/6ae1ee7b86789f7c43ad6798d1ebcea4.jpg",
+      "isRegistered": true,
+      "capacityType": "unlimited",
+      "capacityValue": null,
+      "ticketsSold": 151
+    },
+    {
+      "id": "f9e5",
+      "eventName": "On The Streets ",
+      "startDate": "2025-09-22",
+      "startTime": "18:00",
+      "endDate": "2025-09-22",
+      "endTime": "20:00",
+      "location": "Pondy Bazzar",
+      "description": "Watch the rubber band show.",
+      "ticketType": "paid",
+      "ticketPrice": 200,
+      "capacityType": "unlimited",
+      "capacityValue": null,
+      "category": "Entertainment & Arts",
+      "createdAt": "2025-09-22T11:12:46.380Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "8d0d",
+      "username": "Balsreeram",
+      "email": "balasriram2020@gmail.com",
+      "phone": "9840362754",
+      "password": "Dett123@",
+      "role": "user"
+    },
+    {
+      "id": "0f00",
+      "username": "Shanks",
+      "email": "Mark23@gmail.com",
+      "phone": "2223334444",
+      "password": "Dett123@",
+      "role": "organizer"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "T5688",
+      "eventId": "p1s2",
+      "userId": "8d0d",
+      "bookingDate": "2025-09-19T16:28:30.201Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T1160",
+      "eventId": "c3d4",
+      "userId": "8d0d",
+      "bookingDate": "2025-09-19T16:28:54.864Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T5980",
+      "eventId": "e79c",
+      "userId": "8d0d",
+      "bookingDate": "2025-09-22T10:46:58.279Z",
+      "status": "Confirmed"
+    }
+  ],
+  "feedback": [
+    {
+      "id": "90f7",
+      "userId": "8d0d",
+      "eventId": "p1s2",
+      "rating": 5,
+      "comments": "Wow\n"
+    }
+  ]
+}
