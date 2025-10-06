@@ -135,7 +135,7 @@ export const AuthProvider = ({ children }) => {
                 return { success: false, message: 'User already exists with this email.' };
             }
             const newUser = { username: values.username, email: values.email, phone: values.phone, password: values.password, role };
-            await axios.post('http://localhost:3001/users', newUser);
+            await axios.post('http://localhost:8888/users/register', newUser);
             return { success: true, message: 'Registration successful! Please log in.' };
         } catch(error) {
             console.error("Registration failed:", error);
