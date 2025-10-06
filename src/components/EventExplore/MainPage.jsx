@@ -9,7 +9,7 @@ const MainPage = ({ events }) => {
           <EventList events={events} />
         </div>
         <div className="lg:col-span-1">
-          <div className="sticky top-8">
+          <div className="absolute sticky top-28">
             <UserUpcomingEvents events={events} />
           </div>
         </div>

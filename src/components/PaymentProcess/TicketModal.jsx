@@ -13,7 +13,7 @@ const TicketModal = ({ ticket, event, onClose }) => {
           <div className="text-left">
             <p className="text-xs text-gray-500">{event.organizer}</p>
             <h3 className="text-lg font-bold text-ink">{event.eventName.toUpperCase()}</h3>
-            <p className="text-sm text-gray-600">{formatDate(event.startDate)}, {formatTime(event.startTime)}</p>
+            <p className="text-sm text-gray-600">{event.startDate}, {event.startTime}</p>
             <p className="text-sm text-gray-600">{event.location}</p>
           </div>
         </div>

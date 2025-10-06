@@ -8,7 +8,6 @@ import { Filter, Search } from 'lucide-react';
 
 const EventList = ({ events }) => {
   const [searchTerm, setSearchTerm] = useState('');
-  // 2. State for the dropdown visibility and filter values
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [filters, setFilters] = useState({
     category: 'All',
@@ -16,26 +15,23 @@ const EventList = ({ events }) => {
     priceRange: 'Any Price',
   });
 
-  // This function updates the filter state
   const handleFilterChange = (filterName, value) => {
     setFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
   const handleClearFilters = () => {
     setFilters({ category: 'All', dateRange: 'Any Date', priceRange: 'Any Price' });
-    setIsFilterOpen(false); // Optionally close dropdown on clear
+    setIsFilterOpen(false); 
   };
 
-  // 3. Update useMemo to use the new, more complex filtering logic
   const filteredAndGroupedEvents = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
     const filtered = events.filter(event => {
-      // Category Filter
+
       const categoryMatch = filters.category === 'All' || event.category === filters.category;
 
-      // Date Range Filter
       const eventDate = new Date(event.startDate);
       let dateMatch = true;
       if (filters.dateRange === 'Today') {
@@ -48,7 +44,6 @@ const EventList = ({ events }) => {
         dateMatch = eventDate.getMonth() === today.getMonth() && eventDate.getFullYear() === today.getFullYear();
       }
 
-      // Price Range Filter
       const price = event.ticketPrice;
       let priceMatch = true;
       if (filters.priceRange === 'Free') {
@@ -60,8 +55,7 @@ const EventList = ({ events }) => {
       } else if (filters.priceRange === 'Above ₹1500') {
         priceMatch = price > 1500;
       }
-      
-      // Search Term Filter
+
       const searchTermLower = searchTerm.toLowerCase();
       const searchMatch = searchTerm === '' ||
         event.eventName.toLowerCase().includes(searchTermLower) ||
@@ -78,7 +72,7 @@ const EventList = ({ events }) => {
       <div className="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
         <h2 className="text-3xl font-bold text-white">Events</h2>
         <div className="flex gap-4 w-full sm:w-auto">
-          {/* Search Input */}
+
           <div className="relative flex-grow">
             <Search size={20} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
             <input 
@@ -89,7 +83,7 @@ const EventList = ({ events }) => {
               className="w-full bg-white/10 border border-white/20 rounded-full py-2 pl-10 pr-4 text-white placeholder-gray-400"
             />
           </div>
-          {/* Filter Button and Dropdown */}
+
           <div className="relative">
             <button
               onClick={() => setIsFilterOpen(prev => !prev)}
@@ -111,7 +105,6 @@ const EventList = ({ events }) => {
         </div>
       </div>
       
-      {/* Event Listing */}
       <div className="space-y-8">
         {Object.keys(filteredAndGroupedEvents).length > 0 ? (
           Object.keys(filteredAndGroupedEvents).map((dateKey) => (
@@ -128,7 +121,7 @@ const EventList = ({ events }) => {
             </div>
           ))
         ) : (
-          <p className="text-center text-gray-400 py-12">No events found matching your criteria.</p>
+          <p className="text-center text-white py-12">No events found matching your criteria.</p>
         )}
       </div>
     </div>

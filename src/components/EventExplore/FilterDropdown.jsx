@@ -8,7 +8,6 @@ const priceRanges = ['Any Price', 'Free', 'Under ₹500', '₹500 - ₹1500', 'A
 const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) => {
   const dropdownRef = useRef(null);
 
-  // Close the dropdown if a click is detected outside of it
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
@@ -30,7 +29,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
       </div>
 
       <div className="space-y-4">
-        {/* Category Filter */}
+       
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-2">Category</label>
           <select 
@@ -42,7 +41,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
           </select>
         </div>
 
-        {/* Date Range Filter */}
+    
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-2">Date</label>
           <select 
@@ -54,7 +53,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
           </select>
         </div>
 
-        {/* Price Range Filter */}
+    
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-2">Price</label>
           <select 
@@ -67,7 +66,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
         </div>
       </div>
 
-      {/* Action Buttons */}
+ 
       <div className="flex gap-4 mt-6">
         <button onClick={onClear} className="w-1/2 py-2 bg-white/20 text-white font-bold rounded-lg text-sm hover:bg-white/30 transition-colors">
           Clear

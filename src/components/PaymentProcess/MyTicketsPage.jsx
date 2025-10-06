@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
-import TicketModal from './TicketModal.jsx'; // Ensure this path is correct
+import TicketModal from './TicketModal.jsx'; 
 import { formatDate, formatTime } from '../../utils/formatters';
-import TicketCard from './TicketCard.jsx'; // Ensure this path is correct
+import TicketCard from './TicketCard.jsx'; 
 import NavBar from '../EventExplore/NavBar.jsx';
 
 const MyTicketsPage = () => {
@@ -18,30 +18,30 @@ const MyTicketsPage = () => {
       const fetchMyTicketsAndEvents = async () => {
         setLoading(true);
         try {
-          // STEP 1: Fetch only the tickets for the current user.
+         
           const ticketsResponse = await axios.get(`http://localhost:3001/tickets?userId=${currentUser.id}`);
           const userTickets = Array.isArray(ticketsResponse.data) ? ticketsResponse.data : [];
 
           if (userTickets.length > 0) {
-            // STEP 2: From the tickets, get a list of all unique event IDs.
+            
             const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
             
-            // STEP 3: Fetch all the event details for those IDs in a single API call.
+            
             const eventsResponse = await axios.get(`http://localhost:3001/events`, {
               params: { id: eventIds }
             });
             const eventsData = Array.isArray(eventsResponse.data) ? eventsResponse.data : [];
             
-            // Create a quick lookup map for events (e.g., { eventId: eventObject })
+          
             const eventsMap = new Map(eventsData.map(event => [event.id, event]));
 
-            // STEP 4: Merge the tickets with their corresponding event data.
+            
             const combinedTickets = userTickets.map(ticket => ({
               ...ticket,
               event: eventsMap.get(ticket.eventId)
-            })).filter(ticket => ticket.event); // Ensure we only keep tickets with valid events
+            })).filter(ticket => ticket.event); 
 
-            // STEP 5: Group the final, combined tickets into upcoming and past.
+           
             const now = new Date();
             const upcoming = [];
             const past = [];
@@ -57,7 +57,7 @@ const MyTicketsPage = () => {
             setUpcomingTickets(upcoming);
             setPastTickets(past);
           } else {
-            // If the user has no tickets, clear the arrays.
+            
             setUpcomingTickets([]);
             setPastTickets([]);
           }

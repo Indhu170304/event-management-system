@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import axios from 'axios'; // 1. Import axios
+import axios from 'axios'; 
 import NavBar from '../EventExplore/NavBar';
+import { getTicketStatus } from '../../utils/formatters';
 
 const EventDetailPage = () => {
   const { id } = useParams();
@@ -28,10 +29,12 @@ const EventDetailPage = () => {
       day: '2-digit', month: '2-digit', year: 'numeric',
     });
   };
+  const ticketStatus = getTicketStatus(event);
 
   if (loading) return <div className="bg-[#1f0736] h-screen text-white text-center p-10 pt-24">Loading Event Details...</div>;
   if (error) return <div className="bg-[#1f0736] h-screen text-red-500 text-center p-10 pt-24">Error: {error}</div>;
   if (!event) return null; 
+   const isVirtual = event.location.startsWith('http');
   return (
     <div className="bg-[#1f0736] text-white min-h-screen sm:p-28 pt-28">
             <div className="absolute top-0 left-0 w-full z-20">
@@ -53,7 +56,38 @@ const EventDetailPage = () => {
           </div>
           <div className="bg-white/5 p-6 rounded-lg">
             <h2 className="text-xl font-bold mb-4">Event Details</h2>
-            <p className="text-gray-400 text-sm">Location</p><p className="font-semibold mb-4">{event.location}</p>
+            <p className="text-gray-400 text-sm">Location</p>
+            <div className="font-semibold mb-4">
+               {isVirtual ? (
+                                <>
+                                    <p className="font-semibold text-sky-400 mb-2">This is a virtual event.</p>
+                                    <a href={event.location} target="_blank" rel="noopener noreferrer" className="inline-block bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm">
+                                        Join Event
+                                    </a>
+                                </>
+                            ) : (
+                                <>
+                                    <p className="font-semibold mb-2">{event.location}</p>
+                                    <div className="mt-2">
+                                        <iframe
+                                            title="Event Location"
+                                            width="100%"
+                                            height="100"
+                                            loading="lazy"
+                                            allowFullScreen
+                                            className="rounded-lg border border-white/20"
+                                            src={`https://maps.google.com/maps?q=${encodeURIComponent(event.location)}&output=embed`}
+                                        ></iframe>
+                                        <p className="text-xs text-gray-500 mt-2">
+                                            Map not loading or incorrect?{' '}
+                                            <a href={`https://maps.google.com/maps?q=$q=${encodeURIComponent(event.location)}`} target="_blank" rel="noopener noreferrer" className="text-sky-400 hover:underline">
+                                                View on Google Maps
+                                            </a> or contact the organizer.
+                                        </p>
+                                    </div>
+                                </>
+                            )}
+            </div>
             <p className="text-gray-400 text-sm">Description</p><p>{event.description}</p>
           </div>
           <div className="bg-white/5 p-6 rounded-lg">
@@ -63,9 +97,18 @@ const EventDetailPage = () => {
                 <div className="flex justify-between items-center border-t border-white/10 pt-3"><span className="text-gray-400">Category</span> <span className="font-bold text-blue-400">{event.category}</span></div>
              </div>
           </div>
-          <Link to="/payment" state={{ event }} className='flex'>
-            <button className="w-full bg-secondary-accent hover:bg-white/20 text-white font-bold py-3 px-4 rounded-lg transition-colors">Book Tickets</button>
-          </Link>
+          {
+            ticketStatus.isSoldOut ? (
+              <button disabled className="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg cursor-not-allowed">
+                Sold Out</button>
+            ) : (
+              <Link to="/payment" state={{ event }} className='flex'>
+                <button className="w-full bg-secondary-accent hover:bg-white/20 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                Book Tickets</button>
+              </Link>
+            )
+          }
+          
         </div>
       </div>
     </div>

@@ -1,56 +1,12 @@
-// export const groupEventsByDate = (events) => {
-//   const today = new Date();
-
-//   const grouped = {};
-
-//   const sortedEvents = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
-
-//   sortedEvents.forEach(event => {
-//     const eventDate = new Date(event.date);
-//     let dayKey;
-
-//     if (eventDate.toDateString() === today.toDateString()) {
-//       dayKey = `Today, ${eventDate.toLocaleDateString('en-US', { weekday: 'long' })}`;
-//     } else {
-//       const options = { month: 'short', day: 'numeric', weekday: 'long' };
-//       const parts = new Intl.DateTimeFormat('en-US', options).formatToParts(eventDate);
-//       const month = parts.find(p => p.type === 'month').value;
-//       const day = parts.find(p => p.type === 'day').value;
-//       const weekday = parts.find(p => p.type === 'weekday').value;
-//       dayKey = `${month} ${day}, ${weekday}`;
-//     }
-
-//     if (!grouped[dayKey]) {
-//       grouped[dayKey] = [];
-//     }
-//     grouped[dayKey].push(event);
-//   });
-
-//   return grouped;
-// };
-
-// export const formatTime = (dateString) => {
-//   return new Date(dateString).toLocaleTimeString('en-US', {
-//     hour: 'numeric',
-//     minute: '2-digit',
-//     // hour12: true
-//   }); 
-// };
-
-
 export const groupEventsByDate = (events) => {
   const today = new Date();
-  // Set time to the beginning of the day for accurate date comparisons
   today.setHours(0, 0, 0, 0);
 
   const grouped = {};
-
-  // Sort all events chronologically (past, present, future)
   const sortedEvents = [...events].sort((a, b) => new Date(a.date) - new Date(b.date));
 
   sortedEvents.forEach(event => {
     const eventDate = new Date(event.date);
-    // Also set the event date's time to the beginning of the day
     eventDate.setHours(0, 0, 0, 0);
     
     let dayKey;
@@ -58,7 +14,6 @@ export const groupEventsByDate = (events) => {
     if (eventDate.getTime() === today.getTime()) {
       dayKey = `Today, ${new Date(event.date).toLocaleDateString('en-US', { weekday: 'long' })}`;
     } else {
-      // This format works for both past and future dates
       const options = { month: 'short', day: 'numeric', weekday: 'long' };
       dayKey = new Date(event.date).toLocaleDateString('en-US', options);
     }
@@ -88,4 +43,37 @@ export const formatDate = (dateString) => {
        day: 'numeric',
        month: 'short' 
      });
+};
+
+
+export const formatDate2 = (dateString)=>{ 
+  return new Date(dateString).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+};
+
+
+export const getTicketStatus = (event) => {
+
+    if (!event) {
+    return { text: 'Checking...', color: 'bg-gray-500', isSoldOut: true };
+  }
+  
+  if (event.capacityType !== 'limited' || !event.capacityValue) {
+    return { text: 'Available', color: 'bg-green-500', isSoldOut: false };
+  }
+
+  const ticketsSold = event.ticketsSold || 0;
+  const capacity = event.capacityValue;
+  if (ticketsSold >= capacity) {
+    return { text: 'Sold Out', color: 'bg-red-500', isSoldOut: true };
+  }
+  const percentageSold = (ticketsSold / capacity) * 100;
+  if (percentageSold > 50) {
+    return { text: 'Booking Fast', color: 'bg-amber-500', isSoldOut: false };
+  }
+  return { text: 'Available', color: 'bg-green-500', isSoldOut: false };
 };

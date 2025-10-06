@@ -1,9 +1,6 @@
 import React from 'react';
 
 const FeedbackList = ({ items, onTicketClick, onGiveFeedback, feedbackData, allowFeedback }) => {
-  // if (!items || items.length === 0) {
-  //   return <p className="text-center text-gray-400 italic">No events to show in this category.</p>;
-  // }
   return (
     <div className="bg-white/5 backdrop-blur-md p-6 rounded-lg shadow-lg space-y-4 border border-white/10">
       {items.map(item => {

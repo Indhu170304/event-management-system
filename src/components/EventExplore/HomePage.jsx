@@ -14,6 +14,7 @@ const HomePage = ({ events }) => {
       </header>
       <main  >
         <MainPage events={events} />
+        
       </main>
     </>
   );

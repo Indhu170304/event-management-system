@@ -71,7 +71,7 @@ function App() {
         <Route path="/organizer" element={<OrganizerHomePage />} />
          <Route path="/organizer/event/:id/analytics" element={<OrganizerEventAnalyticsPage />} />
         <Route path="/create" element={<CreateEvent />} />
-        {/* <Route path="/organizer/event/:id/edit" element={<CreateEvent />} /> */}
+        <Route path="/organizer/event/:id/edit" element={<CreateEvent />} />
       </Route>
     </Routes>
     </div>

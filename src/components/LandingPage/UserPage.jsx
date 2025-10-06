@@ -41,7 +41,7 @@ const quotes = {
     }
 };
  
-// --- Main User Page Component ---
+
 const UserPage = () => {
     const [isLogin, setIsLogin] = useState(true);
     const [showPassword, setShowPassword] = useState(false);
@@ -90,7 +90,7 @@ const UserPage = () => {
  
     return (
         <div className="flex flex-col md:flex-row min-h-screen font-sans bg-gradient-to-r from-blue-50 via-purple-50 to-pink-50 transition-all duration-700">
-            {/* Left Side: Form Panel (now on left) */}
+
             <div className="w-full md:w-1/2 flex flex-col bg-black items-center justify-center p-8 lg:p-12 animate-fade-in">
                 <div className="w-full max-w-md">
                     <div className="flex items-center gap-3 mb-8">
@@ -142,7 +142,7 @@ const UserPage = () => {
                     </div>
                 </div>
             </div>
-            {/* Right Side: Decorative Panel (now on right) */}
+
             <div className="hidden md:flex w-1/2 items-center justify-center p-12 lg:p-16 relative overflow-hidden animate-fade-in" style={{ backgroundColor: colors.primary }}>
                 <div className="z-10 text-center w-full flex flex-col items-center">
                      <div className="absolute -bottom-32 -right-20 w-72 h-72 rounded-full bg-white/10"></div>

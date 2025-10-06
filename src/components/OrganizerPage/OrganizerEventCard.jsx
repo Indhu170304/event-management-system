@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Users } from 'lucide-react';
 
-const OrganizerEventCard = ({ event, isPast = false }) => {
+const OrganizerEventCard = ({ event, isPast = false, onManageClick }) => {
   const CardContent = (
     <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-4 flex items-center gap-4">
       <img src={event.imageData} alt={event.eventName} className="w-20 h-20 rounded-md object-cover" />
@@ -17,9 +17,9 @@ const OrganizerEventCard = ({ event, isPast = false }) => {
         </div>
       </div>
       {!isPast && (
-        <Link to={`/organizer/event/${event.id}/edit`} 
-          state={{ mode: 'edit', event: event }} className="ml-auto text-sm font-semibold text-slate-700 hover:text-black">
-          Manage Event &rarr;
+        <Link
+           className="ml-auto text-sm font-semibold text-slate-700 hover:text-accent hover:border-b border-accent">
+         <button onClick={() => onManageClick(event)}>Manage Event &rarr;</button> 
         </Link>
       )}
     </div>

@@ -11,13 +11,14 @@ const NavBar = () => {
   const { currentUser } = useAuth();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [pendingFeedback, setPendingFeedback] = useState([]);
+  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
+  const [selectedEventForFeedback, setSelectedEventForFeedback] = useState(null);
 
   useEffect(() => {
     if (currentUser) {
       const fetchPendingFeedback = async () => {
         try {
-          // --- NEW ROBUST FETCH LOGIC ---
-          // 1. Fetch tickets and feedback for the user in parallel
+
           const [ticketsRes, feedbackRes] = await Promise.all([
             axios.get(`http://localhost:3001/tickets?userId=${currentUser.id}`),
             axios.get(`http://localhost:3001/feedback?userId=${currentUser.id}`)
@@ -26,22 +27,22 @@ const NavBar = () => {
           const userTickets = Array.isArray(ticketsRes.data) ? ticketsRes.data : [];
           if (userTickets.length === 0) {
             setPendingFeedback([]);
-            return; // Exit early if the user has no tickets
+            return; 
           }
 
           const submittedFeedbackEventIds = new Set((Array.isArray(feedbackRes.data) ? feedbackRes.data : []).map(fb => fb.eventId));
 
-          // 2. Get unique event IDs from the tickets and fetch only those events
+          
           const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
           const eventsRes = await axios.get(`http://localhost:3001/events`, { params: { id: eventIds } });
           const eventsMap = new Map((Array.isArray(eventsRes.data) ? eventsRes.data : []).map(event => [event.id, event]));
 
-          // 3. Manually combine the tickets with their event data
+          
           const combinedTickets = userTickets
             .map(ticket => ({ ...ticket, event: eventsMap.get(ticket.eventId) }))
-            .filter(ticket => ticket.event); // Filter out any tickets with no matching event
+            .filter(ticket => ticket.event); 
 
-          // --- ROBUST DATE LOGIC ---
+         
           const now = new Date();
           const pending = combinedTickets.filter(ticket => {
             const [year, month, day] = ticket.event.startDate.split('-').map(Number);
@@ -55,16 +56,19 @@ const NavBar = () => {
 
         } catch (error) {
           console.error("Failed to fetch notifications:", error);
-          setPendingFeedback([]); // Ensure it's empty on error
+          setPendingFeedback([]);
         }
       };
       fetchPendingFeedback();
     } else {
-      setPendingFeedback([]); // Clear notifications on logout
+      setPendingFeedback([]); 
     }
   }, [currentUser]);
 
+  
+
   return (
+    <>
     <header className="fixed top-0 left-0 right-0 z-30 px-4 sm:px-6 lg:px-8 pt-4">
       <div className="max-w-6xl mx-auto">
         <div className="relative h-14 flex items-center justify-between px-4 sm:px-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-sm">
@@ -113,6 +117,13 @@ const NavBar = () => {
         </div>
       </div>
     </header>
+          {isFeedbackModalOpen && (
+        <FeedbackModal 
+          onClose={() => setIsFeedbackModalOpen(false)}
+          onSubmit={handleFeedbackSubmit}
+        />
+      )}
+</>
   );
 };
 

@@ -62,9 +62,9 @@ const AdminPage = ({ initialMode }) => {
         secondaryAccent:'#c10555'
     };
 
-    useEffect(() => {
-        setIsLogin(location.pathname === '/organizer-login');
-    }, [location]);
+    // useEffect(() => {
+    //     setIsLogin(location.pathname === '/organizer-login');
+    // }, [location]);
 
     const formik = useFormik({
         initialValues: { username: '', email: '', phone: '', password: '', confirmPassword: '' },
@@ -96,10 +96,10 @@ const AdminPage = ({ initialMode }) => {
     };
 
 
-    // JSX remains the same as you provided...
+    
     return (
         <div className="flex flex-col  md:flex-row min-h-screen font-sans bg-black text-white">
-            {/* Left Side: Decorative Panel (Previously Right) */}
+          
             <div className="hidden md:flex w-1/2 items-center justify-center p-12 lg:p-16 text-white relative overflow-hidden" style={{ backgroundColor: colors.primary }}>
                  <div className="absolute -bottom-32 -right-20 w-72 h-72 rounded-full bg-white/10"></div>
                  <div className="absolute -top-20 -left-32 w-80 h-80 rounded-full bg-white/10"></div>
@@ -150,7 +150,7 @@ const AdminPage = ({ initialMode }) => {
                         <button
                             type="submit"
                             className="w-full px-4 py-3 mt-2 rounded-lg text-white font-semibold transition-all duration-300 ease-in-out bg-primary hover:bg-secondary-accent focus:outline-none focus:ring-2 focus:ring-offset-2"
-                            // style={{ backgroundColor: colors.primary}}
+ 
                             disabled={formik.isSubmitting}
                         >
                             {formik.isSubmitting ? 'Processing...' : (isLogin ? 'Sign In' : 'Create Account')}

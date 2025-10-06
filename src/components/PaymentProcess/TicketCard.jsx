@@ -5,9 +5,8 @@ const TicketCard = ({ ticket, onClick, isPast = false }) => {
   return (
     <button
       onClick={onClick}
-      // If the event is in the past, we apply a lower opacity
       className={`w-full text-left bg-white/5 rounded-xl flex overflow-hidden border border-white/10 transition-shadow duration-300 ${isPast ? 'opacity-60' : 'hover:shadow-purple-500/30'}`}
-      disabled={isPast} // Optionally disable clicks for past events
+      disabled={isPast} 
     >
       <div className="w-1/4 md:w-1/5">
         <img src={ticket.event.imageData} alt="Event Poster" className="h-full w-full object-cover" />
