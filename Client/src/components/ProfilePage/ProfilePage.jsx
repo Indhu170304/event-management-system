@@ -159,6 +159,7 @@ import visaIcon from '../../assets/visa.png';
 import mastercardIcon from '../../assets/mastercard.png';
 import rupayIcon from '../../assets/rupay.png';
 import gpayIcon from '../../assets/gpay.png';
+import { api } from '../../utils/api';
 
 const ProfilePage = () => {
   const [upcomingTickets, setUpcomingTickets] = useState([]);
@@ -203,7 +204,7 @@ const ProfilePage = () => {
           return;
         }
         const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
-        const eventsRes = await axios.get(`http://localhost:3001/events`, { params: { id: eventIds } });
+        const eventsRes = await api.get(`/events`, { params: { id: eventIds } });
         const eventsData = Array.isArray(eventsRes.data) ? eventsRes.data : [];
         const eventsMap = new Map(eventsData.map(event => [event.id, event]));
         const combinedTickets = userTickets.map(ticket => ({ ...ticket, event: eventsMap.get(ticket.eventId) })).filter(t => t.event);

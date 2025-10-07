@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import axios from 'axios'; 
+import { api } from '../../utils/api'; 
 import NavBar from '../EventExplore/NavBar';
 import { getTicketStatus } from '../../utils/formatters';
 
@@ -13,7 +13,7 @@ const EventDetailPage = () => {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/events/${id}`);
+        const response = await api.get(`/events/${id}`);
         setEvent(response.data);
       } catch (e) {
         setError(e.message);

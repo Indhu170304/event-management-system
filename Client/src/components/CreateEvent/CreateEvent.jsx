@@ -6,6 +6,7 @@ import { Field, Row, Section, inputBase, selectBase } from './FormParts';
 import SuccessModal from './SuccessModal';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { Square, TicketIcon, UsersIcon, MapPin, Video } from 'lucide-react';
+import { api } from '../../utils/api';
 
 const ICONS = { Ticket: TicketIcon, Category: Square, Capacity: UsersIcon };
 const CATEGORIES = ["Corporate & Business","Social","Educational","Entertainment & Arts","Cultural & Festival","Sports","Virtual"];
@@ -56,12 +57,12 @@ function CreateEvent() {
     delete payload.uploadedImage;
     try {
       if (editing) {
-        const r = await fetch(`http://localhost:3001/events/${editEvent.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...editEvent, ...payload, eventName: f.eventName, imageData: f.uploadedImage }) });
-        if (!r.ok) throw new Error();
+        const r = await api.put(`/events/${editEvent.id}`, { ...editEvent, ...payload, eventName: f.eventName, imageData: f.uploadedImage });
+        if (r.status < 200 || r.status >= 300) throw new Error();
         setModalText({ title: 'Event updated!', message: 'Your event has been updated successfully.' });
       } else {
-        const r = await fetch('http://localhost:3001/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-        if (!r.ok) throw new Error();
+        const r = await api.post('/events', { ...payload, eventName: f.eventName, imageData: f.uploadedImage });
+        if (r.status < 200 || r.status >= 300) throw new Error();
         setModalText({ title: 'Event created!', message: 'Your event has been saved successfully.' });
       }
       setOk(true);

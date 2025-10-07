@@ -5,14 +5,13 @@ import { Bell, Box } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import NotificationPopup from './Notification';
 import Avatar from '../ProfilePage/Avatar';
+import { api } from '../../utils/api';
 
 
 const NavBar = () => {
   const { currentUser } = useAuth();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
   const [pendingFeedback, setPendingFeedback] = useState([]);
-  const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
-  const [selectedEventForFeedback, setSelectedEventForFeedback] = useState(null);
 
   useEffect(() => {
     if (currentUser) {
@@ -34,7 +33,7 @@ const NavBar = () => {
 
           
           const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
-          const eventsRes = await axios.get(`http://localhost:3001/events`, { params: { id: eventIds } });
+          const eventsRes = await api.get(`/events`, { params: { id: eventIds } });
           const eventsMap = new Map((Array.isArray(eventsRes.data) ? eventsRes.data : []).map(event => [event.id, event]));
 
           
@@ -117,13 +116,7 @@ const NavBar = () => {
         </div>
       </div>
     </header>
-          {isFeedbackModalOpen && (
-        <FeedbackModal 
-          onClose={() => setIsFeedbackModalOpen(false)}
-          onSubmit={handleFeedbackSubmit}
-        />
-      )}
-</>
+    </>
   );
 };
 
