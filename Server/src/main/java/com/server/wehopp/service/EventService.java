@@ -25,7 +25,7 @@ public class EventService {
 
     public Event update(Long id, Event incoming) {
         return eventRepository.findById(id).map(existing -> {
-            // Merge selected fields
+
             existing.setEventName(incoming.getEventName());
             existing.setStartDate(incoming.getStartDate());
             existing.setStartTime(incoming.getStartTime());
@@ -40,7 +40,7 @@ public class EventService {
             existing.setOrganizerId(incoming.getOrganizerId());
             existing.setOrganizer(incoming.getOrganizer());
             existing.setImageData(incoming.getImageData());
-            // runtime fields
+
             existing.setTicketsSold(incoming.getTicketsSold());
             existing.setIsRegistered(incoming.getIsRegistered());
             return eventRepository.save(existing);
@@ -49,7 +49,7 @@ public class EventService {
 
     public Event partialUpdate(Long id, Event incoming) {
         return eventRepository.findById(id).map(existing -> {
-            // Only update non-null values from incoming
+
             if (incoming.getEventName() != null) existing.setEventName(incoming.getEventName());
             if (incoming.getStartDate() != null) existing.setStartDate(incoming.getStartDate());
             if (incoming.getStartTime() != null) existing.setStartTime(incoming.getStartTime());
