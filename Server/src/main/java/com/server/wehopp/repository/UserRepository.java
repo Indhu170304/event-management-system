@@ -9,4 +9,7 @@ import com.server.wehopp.entity.User;
 public interface UserRepository extends JpaRepository<User, Long> {
     
     Optional<User> findByEmail(String email);
+
+
+    Optional<User> findByEmailAndPasswordAndRole(String email, String password, String role);
 }

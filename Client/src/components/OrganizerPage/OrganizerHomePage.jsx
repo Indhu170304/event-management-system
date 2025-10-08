@@ -85,7 +85,7 @@ const OrganizerHomePage = () => {
           <button onClick={() => setActiveTab('upcoming')} className={`px-4 py-1.5 rounded-md text-sm font-semibold ${activeTab === 'upcoming' ? 'bg-white text-slate-800 shadow' : 'text-slate-600'}`}>Upcoming</button>
           <button onClick={() => setActiveTab('past')} className={`px-4 py-1.5 rounded-md text-sm font-semibold ${activeTab === 'past' ? 'bg-white text-slate-800 shadow' : 'text-slate-600'}`}>Past</button>
         </div>
-        <div className='space-y-6'>
+        <div className='space-y-6 flex flex-col'>
         {loading ? <p>Loading events...</p> : 
         (activeTab === 'upcoming' ? 
           upcomingEvents.map(event => <OrganizerEventCard key={event.id} event={event} onManageClick={openManageModal} />)
