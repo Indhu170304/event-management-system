@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../../utils/api'; 
 import NavBar from '../EventExplore/NavBar';
 import { getTicketStatus } from '../../utils/formatters';
+import placeholder from '../../assets/thumbnail.jpg';
 
 const EventDetailPage = () => {
   const { id } = useParams();
@@ -35,6 +36,11 @@ const EventDetailPage = () => {
   if (error) return <div className="bg-[#1f0736] h-screen text-red-500 text-center p-10 pt-24">Error: {error}</div>;
   if (!event) return null; 
    const isVirtual = event.location.startsWith('http');
+   const imgSrc = (() => {
+     const s = String(event.imageData || '');
+     if (s.startsWith('data:') || s.startsWith('http')) return s;
+     return placeholder;
+   })();
   return (
     <div className="bg-[#1f0736] text-white min-h-screen sm:p-28 pt-28">
             <div className="absolute top-0 left-0 w-full z-20">
@@ -42,7 +48,7 @@ const EventDetailPage = () => {
       </div>
       <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-1">
-          <img src={event.imageData} alt={event.eventName} className="w-full h-auto object-cover rounded-lg shadow-lg" />
+          <img src={imgSrc} alt={event.eventName} className="w-full h-auto object-cover rounded-lg shadow-lg" />
         </div>
         <div className="md:col-span-2 space-y-6">
           <h1 className="text-2xl md:text-3xl font-bold">{event.eventName}</h1>

@@ -3,11 +3,17 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
 import { Link } from 'react-router-dom'; 
 import { getTicketStatus } from '../utils/formatters';
+import placeholder from '../assets/thumbnail.jpg';
 
 const EventCard = ({ event }) => {
 
 
   const ticketStatus = getTicketStatus(event);
+  const imgSrc = (() => {
+    const s = String(event.imageData || '');
+    if (s.startsWith('data:') || s.startsWith('http')) return s;
+    return placeholder;
+  })();
   return (
     <Link to={`/event/${event.id}`} className='block mb-6'>
       <motion.div
@@ -43,7 +49,7 @@ const EventCard = ({ event }) => {
         </div>
         <div className="w-52 h-full flex-shrink-0">
           <img
-            src={event.imageData}
+            src={imgSrc}
             alt={event.eventName}
             className="w-full h-full object-cover"
           />
