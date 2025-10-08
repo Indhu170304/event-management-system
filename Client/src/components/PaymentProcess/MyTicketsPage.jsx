@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import TicketModal from './TicketModal.jsx'; 
-import { formatDate, formatTime } from '../../utils/formatters';
 import TicketCard from './TicketCard.jsx'; 
 import NavBar from '../EventExplore/NavBar.jsx';
+import { api } from '../../utils/api';
 
 const MyTicketsPage = () => {
   const [upcomingTickets, setUpcomingTickets] = useState([]);
@@ -27,7 +27,7 @@ const MyTicketsPage = () => {
             const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
             
             
-            const eventsResponse = await axios.get(`http://localhost:3001/events`, {
+            const eventsResponse = await api.get(`/events`, {
               params: { id: eventIds }
             });
             const eventsData = Array.isArray(eventsResponse.data) ? eventsResponse.data : [];

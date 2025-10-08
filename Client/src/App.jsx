@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import axios from 'axios';
 import EventDetailPage from './components/EventDetails/EventDetailsPage';
 import LandingPage from './components/LandingPage/LandingPage';
 import UserPage from './components/LandingPage/UserPage';
@@ -13,6 +12,7 @@ import ProfilePage from './components/ProfilePage/ProfilePage.jsx';
 import OrganizerHomePage from './components/OrganizerPage/OrganizerHomePage.jsx';
 import OrganizerEventAnalyticsPage from './components/OrganizerPage/OrganizerEventAnalyticsPage.jsx';
 import CreateEvent from './components/CreateEvent/CreateEvent.jsx';
+import { api } from './utils/api';
 
 function App() {
   const [events, setEvents] = useState([]);
@@ -22,7 +22,7 @@ function App() {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await axios.get('http://localhost:3001/events');
+        const response = await api.get('/events');
         
         
         const transformedData = response.data.map(event => ({

@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import OrganizerEventCard from './OrganizerEventCard';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import OrgNav from './OrgNav';
 import DeleteModal from '../CreateEvent/DeleteModal';
 import ManageEventModal from './ManageEventModal';
+import { api } from '../../utils/api';
 
 const OrganizerHomePage = () => {
   const [activeTab, setActiveTab] = useState('upcoming');
@@ -19,7 +19,7 @@ const OrganizerHomePage = () => {
 
   useEffect(() => {
     if (currentUser) {
-      axios.get(`http://localhost:3001/events?organizerId=${currentUser.id}`)
+      api.get(`/events?organizerId=${currentUser.id}`)
         .then(res => setMyEvents(Array.isArray(res.data) ? res.data : []))
         .catch(err => console.error("Failed to fetch events:", err))
         .finally(() => setLoading(false));
@@ -50,7 +50,7 @@ const OrganizerHomePage = () => {
 
   const handleDelete = async () => {
     try {
-      await axios.delete(`http://localhost:3001/events/${selectedEvent.id}`);
+      await api.delete(`/events/${selectedEvent.id}`);
       setMyEvents(prev => prev.filter(event => event.id !== selectedEvent.id));
     } catch (error) {
       console.error("Failed to delete event:", error);
@@ -59,19 +59,6 @@ const OrganizerHomePage = () => {
       setSelectedEvent(null);
     }
   };
-
-  const groupEventsByDate = (events) => {
-    const grouped = {};
-    events.forEach(event => {
-      const eventDate = new Date(event.startDate);
-      const dayKey = eventDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-      if (!grouped[dayKey]) grouped[dayKey] = [];
-      grouped[dayKey].push(event);
-    });
-    return grouped;
-  };
-
-
 
   return (
     <>

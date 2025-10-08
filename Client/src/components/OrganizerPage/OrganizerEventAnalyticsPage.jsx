@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import { Star } from 'lucide-react';
 import OrgNav from './OrgNav';
+import { api } from '../../utils/api';
 
 
 const RatingsChart = ({ averageRating, totalReviews, distribution }) => {
@@ -55,7 +56,7 @@ const OrganizerEventAnalyticsPage = () => {
     const fetchData = async () => {
       try {
         const [eventRes, feedbackRes] = await Promise.all([
-          axios.get(`http://localhost:3001/events/${id}`),
+          api.get(`/events/${id}`),
           axios.get(`http://localhost:3001/feedback?eventId=${id}`)
         ]);
         setEvent(eventRes.data);

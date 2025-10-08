@@ -7,9 +7,9 @@ import paytmIcon from '../../assets/paytm.png';
 import {useAuth} from '../../context/AuthContext'
 import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { formatTime, formatDate } from '../../utils/formatters';
 import TicketSummary from './TicketSummary';
 import NavBar from '../EventExplore/NavBar';
+import { api } from '../../utils/api';
 
 
 const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSuccess }) => {
@@ -101,7 +101,7 @@ const PaymentPage = () => {
         status: "Confirmed",
       };
       await axios.post('http://localhost:3001/tickets', newTicket);
-      await axios.patch(`http://localhost:3001/events/${event.id}`, {
+      await api.patch(`/events/${event.id}`, {
         ticketsSold: (event.ticketsSold || 0) + 1,
         isRegistered: true,
       });
