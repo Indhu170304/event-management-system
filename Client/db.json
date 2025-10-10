@@ -120,6 +120,14 @@
       "phone": "2223334444",
       "password": "Dett123@",
       "role": "organizer"
+    },
+    {
+      "id": "0f01",
+      "username": "Itachi",
+      "email": "Itachi23@gmail.com",
+      "phone": "2223334444",
+      "password": "Dett123@",
+      "role": "user"
     }
   ],
   "tickets": [
@@ -142,6 +150,76 @@
       "eventId": "c3d4",
       "userId": "8d0d",
       "bookingDate": "2025-10-01T09:38:13.030Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T4589",
+      "eventId": 3,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-08T12:55:29.847Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T9412",
+      "eventId": 3,
+      "userId": "0f00",
+      "bookingDate": "2025-10-09T09:14:23.705Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T6767",
+      "eventId": 6,
+      "userId": "0f00",
+      "bookingDate": "2025-10-09T09:17:30.101Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T8674",
+      "eventId": 7,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-10T08:47:27.173Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T4041",
+      "eventId": 8,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-10T08:54:36.468Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T3722",
+      "eventId": 9,
+      "userId": "0f01",
+      "bookingDate": "2025-10-10T09:15:55.220Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T1676",
+      "eventId": 9,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-10T09:24:32.547Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T7417",
+      "eventId": 9,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-10T09:25:50.848Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T4189",
+      "eventId": 10,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-10T10:06:13.801Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T2502",
+      "eventId": 10,
+      "userId": "8d0d",
+      "bookingDate": "2025-10-10T12:01:44.605Z",
       "status": "Confirmed"
     }
   ],

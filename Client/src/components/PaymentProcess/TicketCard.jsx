@@ -1,12 +1,13 @@
 import React from 'react';
-import { formatDate, formatTime } from '../../utils/formatters';
+import { formatDate } from '../../utils/formatters';
 
 const TicketCard = ({ ticket, onClick, isPast = false }) => {
+  const isCancelled = ticket?.event?.status === 'CANCELLED';
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left bg-white/5 rounded-xl flex overflow-hidden border border-white/10 transition-shadow duration-300 ${isPast ? 'opacity-60' : 'hover:shadow-purple-500/30'}`}
-      disabled={isPast} 
+      className={`relative w-full text-left bg-white/5 rounded-xl flex overflow-hidden border border-white/10 transition-shadow duration-300 ${isPast ? 'opacity-60' : 'hover:shadow-purple-500/30'}`}
+      aria-label={isCancelled ? 'Cancelled ticket' : 'Ticket'}
     >
       <div className="w-1/4 md:w-1/5">
         <img src={ticket.event.imageData} alt="Event Poster" className="h-full w-full object-cover" />
@@ -17,6 +18,11 @@ const TicketCard = ({ ticket, onClick, isPast = false }) => {
           {formatDate(ticket.event.startDate)}, {ticket.event.startTime} - {ticket.event.endTime}
         </p>
         <p className="text-sm text-gray-300">{ticket.event.location}</p>
+        {isCancelled && (
+          <span className="mt-2 w-fit inline-block px-2 py-0.5 text-xs font-semibold rounded border border-amber-400/40 bg-amber-500/15 text-amber-200">
+            Cancelled
+          </span>
+        )}
       </div>
       <div className="w-1/4 md:w-1/5 p-4 flex flex-col items-center justify-center border-l-2 border-dashed border-white/20 relative">
         <div className="absolute -left-3.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full bg-[#1f0736]"></div>

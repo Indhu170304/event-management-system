@@ -1,89 +1,86 @@
-// import React, { useEffect, useRef } from 'react';
-// import { Link } from 'react-router-dom';
-
-// const NotificationPopup = ({ pendingFeedback, onClose }) => {
-//   const popupRef = useRef();
-
-//   useEffect(() => {
-//     const handleClickOutside = (event) => {
-//       if (popupRef.current && !popupRef.current.contains(event.target)) {
-//         onClose();
-//       }
-//     };
-//     document.addEventListener("mousedown", handleClickOutside);
-//     return () => document.removeEventListener("mousedown", handleClickOutside);
-//   }, [onClose]);
-
-//   return (
-//     <div 
-//       ref={popupRef}
-//       className="absolute top-16 right-0 w-80 bg-gray-900/80 backdrop-blur-lg border border-white/20 rounded-xl shadow-2xl text-white z-40"
-//     >
-//       <div className="p-4 border-b border-white/10">
-//         <h3 className="font-bold text-lg">Notifications</h3>
-//       </div>
-//       <div className="p-2 max-h-80 overflow-y-auto">
-//         {pendingFeedback.length > 0 ? (
-//           pendingFeedback.map(item => (
-
-//             <Link 
-//               key={item.id} 
-//               to="/profile" 
-//               onClick={onClose}
-//               className="block p-3 rounded-lg hover:bg-white/10"
-//             >
-//               <p className="font-semibold text-sm">{item.eventName}</p>
-//               <p className="text-xs text-gray-400">You attended this event. Please leave a review!</p>
-//             </Link>
-//           ))
-//         ) : (
-//           <div className="p-4 text-center">
-//             <p className="text-sm text-gray-400">No new notifications.</p>
-//           </div>
-//         )}
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default NotificationPopup;
-
 import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
-const NotificationPopup = ({ pendingFeedback, onClose }) => {
+const typeStyles = {
+  feedback: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+  reminder: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  update: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+  cancelled: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+  // backend canonical types
+  BOOKING_CONFIRMED: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+  EVENT_UPDATED: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+  EVENT_CANCELLED: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
+  REMINDER_STARTING_SOON: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  FEEDBACK_REMINDER: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+  REMINDER_T24H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  REMINDER_T1H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  // organizer-specific
+  ORG_REMINDER_T24H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  ORG_REMINDER_T1H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+  ORG_FEEDBACK_RECEIVED: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+};
+
+const NotificationPopup = ({ notifications = [], onClose, onItemClick, onMarkAllRead, onClearAll, anchorRef, variant = 'user' }) => {
   const popupRef = useRef();
 
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (popupRef.current && !popupRef.current.contains(event.target)) {
+      const clickedInsidePopup = popupRef.current && popupRef.current.contains(event.target);
+      const clickedAnchor = anchorRef?.current && anchorRef.current.contains(event.target);
+      if (!clickedInsidePopup && !clickedAnchor) {
         onClose();
       }
     };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [onClose]);
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [onClose, anchorRef]);
+
+  const resolveLink = (n) => {
+    if (n.link) return n.link;
+
+    if (variant === 'organizer') {
+      // Prefer analytics for any organizer context notifications with an eventId
+      if (n.eventId) return `/organizer/event/${n.eventId}/analytics`;
+      // Fallback to organizer home
+      return '/organizer';
+    }
+
+    // User context
+    if (n.type?.startsWith('ORG_') && n.eventId) return `/organizer/event/${n.eventId}/analytics`;
+    if ((n.type === 'EVENT_UPDATED' || n.type === 'EVENT_CANCELLED' || n.type?.startsWith('REMINDER')) && n.eventId) {
+      return `/event/${n.eventId}`;
+    }
+    // Feedback reminder -> tickets page for convenience
+    if (n.type === 'FEEDBACK_REMINDER') return '/tickets';
+    if (n.eventId) return `/event/${n.eventId}`; // generic event fallback when type unknown
+    return '/profile';
+  };
 
   return (
-    <div 
+    <div
       ref={popupRef}
       className="absolute top-16 right-0 w-80 bg-gray-900/80 backdrop-blur-lg border border-white/20 rounded-xl shadow-2xl text-white z-40"
     >
-      <div className="p-4 border-b border-white/10">
+      <div className="p-4 border-b border-white/10 flex items-center justify-between">
         <h3 className="font-bold text-lg">Notifications</h3>
+        <div className="flex items-center gap-2">
+          <button onClick={onMarkAllRead} className="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20">Mark all read</button>
+          <button onClick={onClearAll} className="text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20">Clear all</button>
+        </div>
       </div>
       <div className="p-2 max-h-80 overflow-y-auto">
-        {pendingFeedback.length > 0 ? (
-          pendingFeedback.map(item => (
-
-            <Link 
-              key={item.id} 
-              to="/profile" 
-              onClick={onClose}
-              className="block p-3 rounded-lg hover:bg-white/10"
+        {notifications.length > 0 ? (
+          notifications.map((n) => (
+            <Link
+              key={n.id}
+              to={resolveLink(n)}
+              onClick={() => onItemClick?.(n)}
+              className={`block p-3 rounded-lg hover:bg-white/10 ${n.read ? 'opacity-70' : ''}`}
             >
-              <p className="font-semibold text-sm">{item.eventName}</p>
-              <p className="text-xs text-gray-400">You attended this event. Please leave a review!</p>
+              <>
+                <p className="font-semibold text-sm">{n.title}</p>
+                <p className={`text-xs mt-1 border rounded px-2 py-1 inline-block ${typeStyles[n.type] || 'text-gray-300 border-white/20'}`}>{n.message}</p>
+              </>
             </Link>
           ))
         ) : (

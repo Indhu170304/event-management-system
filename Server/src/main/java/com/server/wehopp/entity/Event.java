@@ -52,6 +52,12 @@ public class Event {
     @Column(columnDefinition = "LONGTEXT")
     private String imageData;
 
+    // New cancellation fields
+    // status: ACTIVE or CANCELLED
+    private String status = "ACTIVE";
+    private Instant cancelledAt;
+    private Instant updatedAt; // new
+
     // Getters and setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -106,4 +112,13 @@ public class Event {
 
     public String getImageData() { return imageData; }
     public void setImageData(String imageData) { this.imageData = imageData; }
+
+    public String getStatus() { return status; }
+    public void setStatus(String status) { this.status = status; }
+
+    public Instant getCancelledAt() { return cancelledAt; }
+    public void setCancelledAt(Instant cancelledAt) { this.cancelledAt = cancelledAt; }
+
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }

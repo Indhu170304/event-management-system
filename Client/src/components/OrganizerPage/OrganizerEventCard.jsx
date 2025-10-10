@@ -11,6 +11,7 @@ const safeImageSrc = (img) => {
 };
 
 const OrganizerEventCard = ({ event, isPast = false, onManageClick }) => {
+  const isCancelled = event.status === 'CANCELLED';
   const CardContent = (
     <div className="bg-white rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 p-4 flex items-center gap-4">
       <img src={safeImageSrc(event.imageData)} alt={event.eventName} className="w-20 h-20 rounded-md object-cover" />
@@ -23,8 +24,9 @@ const OrganizerEventCard = ({ event, isPast = false, onManageClick }) => {
         <div className="flex items-center gap-2 text-sm text-gray-600">
           <Users size={14} /> <span>{event.ticketsSold || 0} guests</span>
         </div>
+        {isCancelled && <span className="inline-block mt-1 px-2 py-0.5 text-xs font-semibold bg-amber-200 text-amber-800 rounded">Cancelled</span>}
       </div>
-      {!isPast && (
+      {!isPast && !isCancelled && (
         <Link
            className="ml-auto text-sm font-semibold text-slate-700 hover:text-accent hover:border-b border-accent">
          <button onClick={() => onManageClick(event)}>Manage Event &rarr;</button> 

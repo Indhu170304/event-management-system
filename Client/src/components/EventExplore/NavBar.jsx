@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
 import { Bell, Box } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import NotificationPopup from './Notification';
@@ -11,60 +10,58 @@ import { api } from '../../utils/api';
 const NavBar = () => {
   const { currentUser } = useAuth();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [pendingFeedback, setPendingFeedback] = useState([]);
+  const [notifications, setNotifications] = useState([]); // include read + unread
+  const bellContainerRef = useRef(null);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   useEffect(() => {
-    if (currentUser) {
-      const fetchPendingFeedback = async () => {
-        try {
+    if (!currentUser) { setNotifications([]); return; }
 
-          const [ticketsRes, feedbackRes] = await Promise.all([
-            axios.get(`http://localhost:3001/tickets?userId=${currentUser.id}`),
-            axios.get(`http://localhost:3001/feedback?userId=${currentUser.id}`)
-          ]);
+    const fetchAll = async () => {
+      try {
+        const res = await api.get('/notifications', { params: { userId: currentUser.id } });
+        setNotifications(Array.isArray(res.data) ? res.data : []);
+      } catch (error) {
+        console.error('Failed to fetch notifications:', error);
+        setNotifications([]);
+      }
+    };
 
-          const userTickets = Array.isArray(ticketsRes.data) ? ticketsRes.data : [];
-          if (userTickets.length === 0) {
-            setPendingFeedback([]);
-            return; 
-          }
-
-          const submittedFeedbackEventIds = new Set((Array.isArray(feedbackRes.data) ? feedbackRes.data : []).map(fb => fb.eventId));
-
-          
-          const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
-          const eventsRes = await api.get(`/events`, { params: { id: eventIds } });
-          const eventsMap = new Map((Array.isArray(eventsRes.data) ? eventsRes.data : []).map(event => [event.id, event]));
-
-          
-          const combinedTickets = userTickets
-            .map(ticket => ({ ...ticket, event: eventsMap.get(ticket.eventId) }))
-            .filter(ticket => ticket.event); 
-
-         
-          const now = new Date();
-          const pending = combinedTickets.filter(ticket => {
-            const [year, month, day] = ticket.event.startDate.split('-').map(Number);
-            const [hours, minutes] = ticket.event.startTime.split(':').map(Number);
-            const eventDate = new Date(year, month - 1, day, hours, minutes);
-            
-            return eventDate <= now && !submittedFeedbackEventIds.has(ticket.event.id);
-          });
-          
-          setPendingFeedback(pending.map(t => t.event));
-
-        } catch (error) {
-          console.error("Failed to fetch notifications:", error);
-          setPendingFeedback([]);
-        }
-      };
-      fetchPendingFeedback();
-    } else {
-      setPendingFeedback([]); 
-    }
+    fetchAll();
   }, [currentUser]);
 
-  
+  const handleItemClick = async (n) => {
+    try {
+      if (!n.read) {
+        await api.patch(`/notifications/${n.id}/read`);
+        setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x));
+      }
+      setIsPopupOpen(false); // clicking bell toggles; item click closes popup
+    } catch (e) {
+      console.error('Failed to mark read:', e);
+    }
+  };
+
+  const markAllRead = async () => {
+    if (!currentUser) return;
+    try {
+      await api.post('/notifications/mark-all-read', null, { params: { userId: currentUser.id } });
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    } catch (e) {
+      console.error('Failed to mark all read:', e);
+    }
+  };
+
+  const clearAll = async () => {
+    try {
+      const ids = notifications.map(n => n.id);
+      await Promise.all(ids.map(id => api.delete(`/notifications/${id}`)));
+      setNotifications([]);
+    } catch (e) {
+      console.error('Failed to clear notifications:', e);
+    }
+  };
 
   return (
     <>
@@ -88,21 +85,25 @@ const NavBar = () => {
               My Tickets
             </Link>
             
-            <div className="relative">
+            <div className="relative" ref={bellContainerRef}>
               <button 
                 onClick={() => setIsPopupOpen(prev => !prev)} 
                 className="text-white/70 p-2 rounded-xl hover:bg-white/10 hover:text-white transition-colors"
               >
                 <Bell className="h-5 w-5" />
-                {pendingFeedback.length > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute top-1 right-1 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-gray-800"></span>
                 )}
               </button>
               
               {isPopupOpen && (
                 <NotificationPopup 
-                  pendingFeedback={pendingFeedback} 
-                  onClose={() => setIsPopupOpen(false)} 
+                  notifications={notifications}
+                  onClose={() => setIsPopupOpen(false)}
+                  onItemClick={handleItemClick}
+                  onMarkAllRead={markAllRead}
+                  onClearAll={clearAll}
+                  anchorRef={bellContainerRef}
                 />
               )}
             </div>

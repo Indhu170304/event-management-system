@@ -14,6 +14,7 @@ const OrganizerHomePage = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
@@ -48,6 +49,11 @@ const OrganizerHomePage = () => {
     setIsDeleteModalOpen(true); 
   };
 
+  const handleCancelConfirm = () => {
+    setIsManageModalOpen(false);
+    setIsCancelConfirmOpen(true);
+  };
+
   const handleDelete = async () => {
     try {
       await api.delete(`/events/${selectedEvent.id}`);
@@ -56,6 +62,18 @@ const OrganizerHomePage = () => {
       console.error("Failed to delete event:", error);
     } finally {
       setIsDeleteModalOpen(false);
+      setSelectedEvent(null);
+    }
+  };
+
+  const handleCancel = async () => {
+    try {
+      await api.post(`/events/${selectedEvent.id}/cancel`);
+      setMyEvents(prev => prev.map(ev => ev.id === selectedEvent.id ? { ...ev, status: 'CANCELLED' } : ev));
+    } catch (e) {
+      console.error('Failed to cancel event', e);
+    } finally {
+      setIsCancelConfirmOpen(false);
       setSelectedEvent(null);
     }
   };
@@ -72,7 +90,7 @@ const OrganizerHomePage = () => {
           <button onClick={() => setActiveTab('upcoming')} className={`px-4 py-1.5 rounded-md text-sm font-semibold ${activeTab === 'upcoming' ? 'bg-white text-slate-800 shadow' : 'text-slate-600'}`}>Upcoming</button>
           <button onClick={() => setActiveTab('past')} className={`px-4 py-1.5 rounded-md text-sm font-semibold ${activeTab === 'past' ? 'bg-white text-slate-800 shadow' : 'text-slate-600'}`}>Past</button>
         </div>
-        <div className='space-y-6'>
+        <div className='space-y-6 flex flex-col '>
         {loading ? <p>Loading events...</p> : 
         (activeTab === 'upcoming' ? 
           upcomingEvents.map(event => <OrganizerEventCard key={event.id} event={event} onManageClick={openManageModal} />)
@@ -86,6 +104,7 @@ const OrganizerHomePage = () => {
         onClose={() => setIsManageModalOpen(false)}
         onEdit={handleEdit}
         onDelete={handleDeleteConfirm}
+        onCancel={handleCancelConfirm}
         event={selectedEvent}
       />
       <DeleteModal
@@ -94,6 +113,14 @@ const OrganizerHomePage = () => {
         onConfirm={handleDelete}
         title="Confirm Deletion"
         message="Are you sure? This action is permanent and cannot be undone."
+      />
+      <DeleteModal
+        open={isCancelConfirmOpen}
+        onClose={() => setIsCancelConfirmOpen(false)}
+        onConfirm={handleCancel}
+        title="Cancel Event"
+        message="Cancel this event? Attendees will no longer be able to register. (Data kept)."
+        confirmText="Confirm Cancel"
       />
       </>
   );

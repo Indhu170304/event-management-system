@@ -35,12 +35,13 @@ const EventDetailPage = () => {
   if (loading) return <div className="bg-[#1f0736] h-screen text-white text-center p-10 pt-24">Loading Event Details...</div>;
   if (error) return <div className="bg-[#1f0736] h-screen text-red-500 text-center p-10 pt-24">Error: {error}</div>;
   if (!event) return null; 
-   const isVirtual = event.location.startsWith('http');
-   const imgSrc = (() => {
-     const s = String(event.imageData || '');
-     if (s.startsWith('data:') || s.startsWith('http')) return s;
-     return placeholder;
-   })();
+  const isCancelled = event.status === 'CANCELLED';
+  const isVirtual = event.location.startsWith('http');
+  const imgSrc = (() => {
+    const s = String(event.imageData || '');
+    if (s.startsWith('data:') || s.startsWith('http')) return s;
+    return placeholder;
+  })();
   return (
     <div className="bg-[#1f0736] text-white min-h-screen sm:p-28 pt-28">
             <div className="absolute top-0 left-0 w-full z-20">
@@ -51,7 +52,7 @@ const EventDetailPage = () => {
           <img src={imgSrc} alt={event.eventName} className="w-full h-auto object-cover rounded-lg shadow-lg" />
         </div>
         <div className="md:col-span-2 space-y-6">
-          <h1 className="text-2xl md:text-3xl font-bold">{event.eventName}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-3">{event.eventName} {isCancelled && <span className="text-sm px-2 py-1 bg-amber-500/20 text-amber-300 rounded">Cancelled</span>}</h1>
           <div className="bg-white/5 p-6 rounded-lg">
             <div className="grid grid-cols-2 gap-4">
               <div><p className="text-gray-400 text-sm">Start Date</p><p className="font-semibold text-base">{formatDate(event.startDate)}</p></div>
@@ -104,7 +105,9 @@ const EventDetailPage = () => {
              </div>
           </div>
           {
-            ticketStatus.isSoldOut ? (
+            isCancelled ? (
+              <div className="w-full bg-amber-600/20 border border-amber-500/40 text-amber-200 font-semibold py-3 px-4 rounded-lg text-center">This event has been cancelled.</div>
+            ) : ticketStatus.isSoldOut ? (
               <button disabled className="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg cursor-not-allowed">
                 Sold Out</button>
             ) : (

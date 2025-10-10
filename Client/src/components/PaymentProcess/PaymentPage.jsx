@@ -105,6 +105,14 @@ const PaymentPage = () => {
         ticketsSold: (event.ticketsSold || 0) + 1,
         isRegistered: true,
       });
+      // Create a server-side notification for the user
+      await api.post('/notifications', {
+        userId: currentUser.id,
+        type: 'BOOKING_CONFIRMED',
+        title: event.eventName,
+        message: 'Your booking is confirmed. See details.',
+        link: `/event/${event.id}`,
+      });
     } catch (error) {
       console.error("Failed to book ticket:", error);
       alert("There was an error booking your ticket.");

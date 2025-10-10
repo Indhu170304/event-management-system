@@ -29,6 +29,9 @@ const EventList = ({ events }) => {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
     const filtered = events.filter(event => {
+      // Exclude events that have already ended
+      const eventEndDateTime = new Date(`${event.endDate || event.startDate}T${(event.endTime || event.startTime || '23:59')}:00`);
+      if (eventEndDateTime < now) return false;
 
       const categoryMatch = filters.category === 'All' || event.category === filters.category;
 

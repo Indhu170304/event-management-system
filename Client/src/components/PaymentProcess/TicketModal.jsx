@@ -1,8 +1,7 @@
 import React from 'react';
-import { formatDate, formatTime } from '../../utils/formatters';
  
 const TicketModal = ({ ticket, event, onClose }) => {
-
+  const isCancelled = event?.status === 'CANCELLED';
  
   return (
     <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
@@ -22,6 +21,11 @@ const TicketModal = ({ ticket, event, onClose }) => {
         </div>
         <p className="text-ink font-medium text-lg mb-4">ID: {ticket.id}</p>
         <p className="text-ink font-bold text-3xl">{event.ticketPrice > 0 ? `₹${event.ticketPrice}` : 'Free'}</p>
+        {isCancelled && (
+          <div className="mt-6 w-full rounded-lg border border-amber-400/50 bg-amber-100 text-amber-800 text-sm font-semibold py-2 px-3">
+            This event has been cancelled.
+          </div>
+        )}
       </div>
     </div>
   );
