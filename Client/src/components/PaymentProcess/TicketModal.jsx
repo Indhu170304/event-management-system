@@ -1,7 +1,7 @@
 import React from 'react';
 import { formatDate, formatTime } from '../../utils/formatters';
  
-const TicketModal = ({ ticket, event, onClose }) => {
+const TicketModal = ({ ticket, event, onClose, onInitialCancel, isPast }) => {
 
  
   return (
@@ -22,7 +22,19 @@ const TicketModal = ({ ticket, event, onClose }) => {
         </div>
         <p className="text-ink font-medium text-lg mb-4">ID: {ticket.id}</p>
         <p className="text-ink font-bold text-3xl">{event.ticketPrice > 0 ? `₹${event.ticketPrice}` : 'Free'}</p>
+        {!isPast && 
+          (
+            <button
+              onClick={() => onInitialCancel(ticket)}
+              className="mt-4 w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
+            >
+              Cancel Ticket
+            </button>
+          )
+          
+        }
       </div>
+      
     </div>
   );
 };

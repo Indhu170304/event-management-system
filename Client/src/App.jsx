@@ -12,6 +12,7 @@ import ProfilePage from './components/ProfilePage/ProfilePage.jsx';
 import OrganizerHomePage from './components/OrganizerPage/OrganizerHomePage.jsx';
 import OrganizerEventAnalyticsPage from './components/OrganizerPage/OrganizerEventAnalyticsPage.jsx';
 import CreateEvent from './components/CreateEvent/CreateEvent.jsx';
+import OrganizerProfilePage from './components/OrganizerPage/OrganizerProfilePage.jsx';
 import { api } from './utils/api';
 
 function App() {
@@ -72,6 +73,7 @@ function App() {
          <Route path="/organizer/event/:id/analytics" element={<OrganizerEventAnalyticsPage />} />
         <Route path="/create" element={<CreateEvent />} />
         <Route path="/organizer/event/:id/edit" element={<CreateEvent />} />
+        <Route path="/organizer/profile" element={<OrganizerProfilePage />} />
       </Route>
     </Routes>
     </div>

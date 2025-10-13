@@ -57,9 +57,12 @@ public class Event {
     
     private Integer ticketsSold = 0;
     private Boolean isRegistered = false;
+    private int availableTickets;
 
     
     @Lob
     @Column(columnDefinition = "LONGTEXT")
     private String imageData;
+
+
 }

@@ -68,24 +68,27 @@ export const AuthProvider = ({ children }) => {
     const updateUser = async (partial) => {
         if(!currentUser) return { success:false, message:'Not authenticated'};
         try {
-            const updated = { ...currentUser, ...partial };
-            await axios.patch(`http://localhost:3001/users/${currentUser.id}`, partial);
-            sessionStorage.setItem('wehopp_user', JSON.stringify(updated));
-            setCurrentUser(updated);
-            return { success:true, user: updated };
+            const response = await axios.put(`http://localhost:8888/users/${currentUser.id}`, partial);
+            
+            const updatedUser = response.data;
+            sessionStorage.setItem('wehopp_user', JSON.stringify(updatedUser));
+            setCurrentUser(updatedUser);
+            return { success: true, user: updatedUser };
         } catch {
             return { success:false, message:'Update failed'};
         }
     };
+
+
     const changePassword = async ({ currentPassword, newPassword }) => {
         if(!currentUser) return { success:false, message:'Not authenticated'};
-        if(currentPassword !== currentUser.password) return { success:false, message:'Current password incorrect'};
+
         try {
-            await axios.patch(`http://localhost:3001/users/${currentUser.id}`, { password: newPassword });
-            const updated = { ...currentUser, password: newPassword };
-            sessionStorage.setItem('wehopp_user', JSON.stringify(updated));
-            setCurrentUser(updated);
-            return { success:true };
+            await axios.put(`http://localhost:8888/users/${currentUser.id}/change-password`, { 
+                currentPassword, 
+                newPassword 
+            });
+            return { success: true };
         } catch {
             return { success:false, message:'Password change failed'};
         }

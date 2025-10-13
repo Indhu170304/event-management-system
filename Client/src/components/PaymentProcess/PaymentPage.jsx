@@ -1,27 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import visaIcon from '../../assets/visa.png';
-import mastercardIcon from '../../assets/mastercard.png';
-import rupayIcon from '../../assets/rupay.png';
-import gpayIcon from '../../assets/gpay.png';
-import paytmIcon from '../../assets/paytm.png';
-import {useAuth} from '../../context/AuthContext'
-import axios from 'axios';
 import { useLocation, useNavigate } from 'react-router-dom';
-import TicketSummary from './TicketSummary';
+import axios from 'axios';
+import { useAuth } from '../../context/AuthContext';
+import TicketSummary from '../PaymentProcess/TicketSummary';
 import NavBar from '../EventExplore/NavBar';
-import { api } from '../../utils/api';
+import {api} from '../../utils/api'
 
+import upiImg from '../../assets/upi.png';
+import cardImg from '../../assets/card.png';
 
-const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSuccess }) => {
+const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSuccess, customUpiId }) => {
   const [step, setStep] = useState(initialStep);
-
 
   useEffect(() => {
     if (step === 'processing') {
       const timer = setTimeout(() => {
-        onPaymentSuccess(); 
+        onPaymentSuccess();
         setStep('confirmed');
-      }, 2000); 
+      }, 2000);
       return () => clearTimeout(timer);
     }
   }, [step, onPaymentSuccess]);
@@ -35,18 +31,11 @@ const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSucc
       <div className="bg-white rounded-lg shadow-2xl p-8 w-full max-w-sm relative text-center text-slate-800">
         <button onClick={step === 'confirmed' ? onClose : onCancel} className="absolute top-2 right-4 text-3xl font-bold text-gray-700 hover:text-black">&times;</button>
         
-        {step === 'upi-qr' && (
-          <>
-            <h3 className="font-bold text-xl mb-4">Scan QR to Pay</h3>
-            <img src={`https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=event@wehopp&am=${event.ticketPrice}`} alt="QR Code" className="rounded-lg mx-auto" />
-            <button onClick={handleAction} className="w-full mt-4 bg-purple-600 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-opacity-90">Confirm Payment</button>
-          </>
-        )}
         {step === 'upi-id' && (
           <>
             <h3 className="font-bold text-xl mb-4">Pay with UPI ID</h3>
-            <p className="text-gray-600 mb-4">Enter your UPI ID to receive a payment request.</p>
-            <input type="text" placeholder="your-upi-id@bank" className="w-full p-3 border rounded-lg text-center" />
+            <p className="text-gray-600 mb-4">A payment request will be sent to:</p>
+            <p className="w-full p-3 border rounded-lg text-center font-semibold bg-gray-100">{customUpiId}</p>
             <button onClick={handleAction} className="w-full mt-4 bg-purple-600 text-white font-bold py-3 px-6 rounded-lg text-lg hover:bg-opacity-90">Send Request</button>
           </>
         )}
@@ -72,64 +61,71 @@ const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSucc
 };
 
 
+// --- Main PaymentPage Component ---
 const PaymentPage = () => {
   const { state } = useLocation();
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const event = state?.event;
 
-  const [paymentMethod, setPaymentMethod] = useState('card');
-  const [upiStep, setUpiStep] = useState('select');
+  const [paymentMethods, setPaymentMethods] = useState([]);
+  const [selectedMethod, setSelectedMethod] = useState('');
+  const [customUpiId, setCustomUpiId] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalContent, setModalContent] = useState('');
-  const [expiryDate, setExpiryDate] = useState('');
-
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    if (currentUser) {
+      axios.get(`http://localhost:8888/paymentMethods?userId=${currentUser.id}`)
+        .then(res => {
+          const methods = res.data;
+          setPaymentMethods(methods);
+          if (methods.length > 0) {
+            const defaultMethod = methods.find(m => m.default);
+            setSelectedMethod(defaultMethod ? defaultMethod.id : methods[0].id);
+          } else {
+            setSelectedMethod('any-upi'); 
+          }
+        })
+        .catch(() => {
+          setPaymentMethods([]);
+          setSelectedMethod('any-upi'); 
+        })
+        .finally(() => setLoading(false));
+    } else {
+      setLoading(false);
+    }
+  }, [currentUser]);
   useEffect(() => {
     if (!event) {
       navigate('/explore');
     }
   }, [event, navigate]);
 
-  const handlePaymentSuccess = async () => {
-    if (!currentUser) return;
+const handlePaymentSuccess = async () => {
+    if (!currentUser || !event) return;
     try {
-      const newTicket = {
-        id: `T${Math.floor(1000 + Math.random() * 9000)}`,
-        eventId: event.id,
-        userId: currentUser.id,
-        bookingDate: new Date().toISOString(),
-        status: "Confirmed",
-      };
-      await axios.post('http://localhost:3001/tickets', newTicket);
-      await api.patch(`/events/${event.id}`, {
-        ticketsSold: (event.ticketsSold || 0) + 1,
-        isRegistered: true,
-      });
+        // ✅ FIX: Updated URL structure and request body
+        await api.post(`/users/${currentUser.id}/tickets`, {
+            eventId: event.id, // The userId is now in the URL path
+        });
     } catch (error) {
-      console.error("Failed to book ticket:", error);
-      alert("There was an error booking your ticket.");
+        console.error("Failed to book ticket:", error);
+        alert("There was an error booking your ticket. Please try again.");
     }
-  };
+};  
 
-  const handleExpiryDateChange = (e) => {
-    let value = e.target.value.replace(/\D/g, '');
-    if (value.length > 2) {
-      value = value.slice(0, 2) + ' / ' + value.slice(2, 4);
-    }
-    setExpiryDate(value);
-  };
-  
-  const handlePayClick = () => {
-    if (paymentMethod === 'card') {
-      setModalContent('processing'); 
-      setIsModalOpen(true);
-    } else if (paymentMethod === 'upi') {
-      setUpiStep('options');
-    }
-  };
 
-  const openUpiModal = (option) => {
-    setModalContent(option);
+  const handleContinue = () => {
+    if (selectedMethod === 'any-upi') {
+      if (!customUpiId || !/^\w[\w.\-]{1,}@\w{2,}$/.test(customUpiId)) {
+        alert('Please enter a valid UPI ID (e.g., yourname@bank).');
+        return;
+      }
+      setModalContent('upi-id');
+    } else {
+      setModalContent('processing');
+    }
     setIsModalOpen(true);
   };
 
@@ -137,66 +133,58 @@ const PaymentPage = () => {
     setIsModalOpen(false);
     navigate('/tickets');
   };
-  
+
+  if (loading) return <div className="pt-28 text-center text-white">Loading payment options...</div>;
   if (!event) return null;
+
+  const savedCards = paymentMethods.filter(m => m.type === 'card');
 
   return (
     <>
-      <div className="absolute top-0 left-0 w-full z-20">
-        <NavBar />
-      </div>
+      <div className="absolute top-0 left-0 w-full z-20"><NavBar /></div>
       <main className="max-w-6xl mx-auto pt-28 pb-12 px-4">
         <div className="flex flex-col md:flex-row gap-8 lg:gap-12 items-start">
           <div className="w-full md:w-3/5 space-y-8">
             <div className="bg-white/5 rounded-xl p-4 sm:p-6 space-y-4 border border-white/10 shadow-sm">
               <h1 className="text-3xl font-bold text-white mb-6">Confirm your payment</h1>
-              {upiStep === 'select' ? (
-                <div className="space-y-6">
-                  <h3 className="text-lg font-bold text-white mb-4">Select a Payment method</h3>
-                  <label className="flex items-center p-4 border border-white/20 rounded-lg cursor-pointer has-[:checked]:bg-sky-500/10 has-[:checked]:border-sky-500 gap-4">
-                    <input type="radio" name="paymentMethod" value="card" checked={paymentMethod === 'card'} onChange={() => setPaymentMethod('card')} className="h-5 w-5 text-sky-500 focus:ring-sky-500 bg-transparent"/>
-                    <span className="font-medium text-white">Bank cards</span>
-                    <div className="ml-auto flex items-center gap-2"><img src={visaIcon} alt="Visa" className="h-6" /><img src={mastercardIcon} alt="Mastercard" className="h-6" /><img src={rupayIcon} alt="RuPay" className="h-6" /></div>
+              <h3 className="text-lg font-bold text-white mb-4">Select a Payment Method</h3>
+              
+              <div className="space-y-4">
+                {savedCards.map(card => (
+                  <label key={card.id} className="flex items-center gap-4 cursor-pointer w-full p-4 rounded-xl bg-black/30 border border-white/20 has-[:checked]:border-sky-500">
+                    <img src={cardImg} alt="Card" className="h-8 w-8" />
+                    <div className="flex-1">
+                      <span className="block text-white font-semibold">{card.brand} •••• {card.account.slice(-4)}</span>
+                      <span className="block text-xs text-gray-400">Exp: {card.expiry}</span>
+                    </div>
+                    <input type="radio" name="paymentMethod" value={card.id} checked={selectedMethod === card.id} onChange={() => setSelectedMethod(card.id)} className="h-5 w-5 text-sky-500"/>
                   </label>
-                  {paymentMethod === 'card' && (
-                    <div className="pl-12 space-y-4">
-                      <input type="text" placeholder="Card number" className="w-full p-3 bg-black/20 border border-white/20 rounded-lg text-white" />
-                      <div className="flex gap-4">
-                        <input type="text" placeholder="MM / YY" value={expiryDate} onChange={handleExpiryDateChange} maxLength="7" className="w-1/2 p-3 bg-black/20 border border-white/20 rounded-lg text-white" />
-                        <input type="text" placeholder="CVV" maxLength="3" className="w-1/2 p-3 bg-black/20 border border-white/20 rounded-lg text-white" />
-                      </div>
+                ))}
+
+                {/* UPI Section */}
+                <label className="flex flex-col gap-2 p-4 rounded-xl bg-black/30 border border-white/20 has-[:checked]:border-sky-500">
+                  <div className="flex items-center gap-4 cursor-pointer w-full">
+                    <img src={upiImg} alt="UPI" className="h-8 w-8" />
+                    <div className="flex-1">
+                      <span className="block text-white font-semibold">Pay by any UPI ID</span>
+                      <span className="block text-xs text-gray-400">Enter your UPI ID below</span>
+                    </div>
+                    <input type="radio" name="paymentMethod" value="any-upi" checked={selectedMethod === 'any-upi'} onChange={() => setSelectedMethod('any-upi')} className="h-5 w-5 text-sky-500"/>
+                  </div>
+                  {selectedMethod === 'any-upi' && (
+                    <div className="w-full mt-2">
+                      <input type="text" placeholder="yourname@bank" value={customUpiId} onChange={e => setCustomUpiId(e.target.value)} className="w-full p-3 bg-white/10 border border-white/20 rounded-lg text-center text-white" />
                     </div>
                   )}
-                  <label className="flex items-center p-4 border border-white/20 rounded-lg cursor-pointer has-[:checked]:bg-sky-500/10 has-[:checked]:border-sky-500 gap-4">
-                    <input type="radio" name="paymentMethod" value="upi" checked={paymentMethod === 'upi'} onChange={() => setPaymentMethod('upi')} className="h-5 w-5 text-sky-500 focus:ring-sky-500 bg-transparent"/>
-                    <span className="font-medium text-white">UPI / Online payment</span>
-                    <div className="ml-auto flex items-center gap-3"><img src={gpayIcon} alt="Google Pay" className="h-6" /><img src={paytmIcon} alt="Paytm" className="h-6" /></div>
-                  </label>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                    <button onClick={() => setUpiStep('select')} className="text-sm font-medium text-sky-400 mb-4">&larr; Back to payment methods</button>
-                    <h3 className="text-xl font-bold text-white mb-4">Choose UPI Option</h3>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <button onClick={() => openUpiModal('upi-qr')} className="p-6 border border-white/20 rounded-lg text-center hover:bg-sky-500/10">
-                            <span className="font-bold text-lg text-white">Show QR Code</span>
-                            <p className="text-sm text-gray-400">Scan using any UPI app</p>
-                        </button>
-                        <button onClick={() => openUpiModal('upi-id')} className="p-6 border border-white/20 rounded-lg text-center hover:bg-sky-500/10">
-                            <span className="font-bold text-lg text-white">Pay with UPI ID</span>
-                            <p className="text-sm text-gray-400">A request will be sent to your app</p>
-                        </button>
-                    </div>
-                </div>
-              )}
-            </div>
-            {upiStep === 'select' && (
-              <div>
-                <button onClick={handlePayClick} className="w-full py-3 bg-accent text-white font-bold text-lg rounded-lg hover:bg-opacity-90 transition">
-                  {paymentMethod === 'upi' ? 'Continue' : `Pay ₹${event.ticketPrice > 0 ? event.ticketPrice : '0'}`}
-                </button>
+                </label>
               </div>
-            )}
+
+            </div>
+            <div>
+              <button onClick={handleContinue} className="w-full bg-accent text-white font-bold py-3 rounded-lg text-lg hover:bg-[#900433] transition">
+                Continue
+              </button>
+            </div>
           </div>
           <div className="w-full md:w-1/3 flex justify-center">
             <div className="sticky top-28 w-full">
@@ -207,6 +195,7 @@ const PaymentPage = () => {
         {isModalOpen && <PaymentFlowModal
           initialStep={modalContent}
           event={event}
+          customUpiId={customUpiId}
           onClose={handleModalCloseAndNavigate}
           onCancel={() => setIsModalOpen(false)}
           onPaymentSuccess={handlePaymentSuccess}

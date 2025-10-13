@@ -4,6 +4,7 @@ package com.server.wehopp.controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.server.wehopp.dto.PasswordChangeReq;
 import com.server.wehopp.entity.User;
 import com.server.wehopp.exception.InvalidCredentialsException;
 import com.server.wehopp.service.UserService;
@@ -17,6 +18,9 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+
 
 
 
@@ -56,5 +60,26 @@ public class UserController {
         }
     }
     
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateUser(@PathVariable Long id, @RequestBody User u)
+    {
+        try {
+            User updatedUser = userService.updatUser(id, u);
+            return ResponseEntity.ok(updatedUser);
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
     
+
+    @PutMapping("/{id}/change-password")
+    public ResponseEntity<?> changePassword(@PathVariable Long id, @RequestBody PasswordChangeReq newPassword)
+    {
+        try {
+            userService.changePassword(id, newPassword.getCurrentPassword(), newPassword.getNewPassword());
+            return ResponseEntity.ok("Password changed successfully");
+        } catch (Exception e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+        }
+    }
 }

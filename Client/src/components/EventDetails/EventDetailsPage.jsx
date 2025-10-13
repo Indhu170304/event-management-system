@@ -1,15 +1,23 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../utils/api'; 
+import {useAuth} from '../../context/AuthContext'
 import NavBar from '../EventExplore/NavBar';
 import { getTicketStatus } from '../../utils/formatters';
 import placeholder from '../../assets/thumbnail.jpg';
+import AlreadyBookedModal from './AlreadyBookedModal';
+import axios from 'axios';
 
 const EventDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const {currentUser} = useAuth();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userHasBooked, setUserHasBooked] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -24,6 +32,48 @@ const EventDetailPage = () => {
     };
     fetchEvent();
   }, [id]);
+
+  useEffect(() => {
+      if (event && currentUser?.id && id) {
+          const checkBookingStatus = async () => {
+            try {
+                // ✅ FIX: Updated URL structure
+                const res = await api.get(`/users/${currentUser.id}/tickets`, { 
+                    params: { 
+                        eventId: id,
+                        status: 'Confirmed'
+                    } 
+                });
+                setUserHasBooked(res.data.length > 0);
+            } catch (err) {
+                  console.error("Failed to check ticket status:", err);
+                  setUserHasBooked(false);
+              }
+          };
+          checkBookingStatus();
+      }
+  }, [event, currentUser, id]);
+
+  const handleBookClick = (e) => {
+    e.preventDefault();
+    if(userHasBooked)
+    {
+      setModalOpen(true);
+    }
+    else{
+      navigate('/payment', {state: {event}});
+    }
+  }
+
+  const handleViewTickets = () => {
+    setModalOpen(false);
+    navigate('/tickets');
+  }
+
+  const handleContinue = () => {
+    setModalOpen(false);
+    navigate('/payment', {state: {event}});
+  }
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-GB', {
@@ -117,6 +167,12 @@ const EventDetailPage = () => {
           
         </div>
       </div>
+      <AlreadyBookedModal 
+        open={modalOpen} 
+        onViewTickets={handleViewTickets}
+        onContinue={handleContinue}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 };
