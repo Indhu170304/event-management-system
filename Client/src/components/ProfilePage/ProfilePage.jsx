@@ -213,8 +213,13 @@ const ProfilePage = () => {
         const past = [];
         combinedTickets.forEach(ticket => {
           const eventDate = new Date(`${ticket.event.startDate}T${ticket.event.startTime}:00`);
-            const processedTicket = { ...ticket, eventId: ticket.event.id, eventName: ticket.event.eventName, eventDate };
-            if (eventDate > now) upcoming.push(processedTicket); else past.push(processedTicket);
+          const isCancelled = ticket.event.status === 'CANCELLED';
+          const processedTicket = { ...ticket, eventId: ticket.event.id, eventName: ticket.event.eventName, eventDate };
+          if (eventDate > now) {
+            if (!isCancelled) upcoming.push(processedTicket); // exclude cancelled from upcoming
+          } else {
+            past.push(processedTicket);
+          }
         });
         setUpcomingTickets(upcoming);
         setPastTickets(past);
@@ -296,7 +301,7 @@ const ProfilePage = () => {
       await persistPayment(list);
       setPmForm(f=>({...f, cardNumber:'', name:'', expiry:'', bank:'', setDefault:false }));
     } else {
-      if(!/^[\w.\-]{2,}@[\w]{2,}$/.test(pmForm.upiId)) { setPmError('Enter a valid UPI ID'); return; }
+      if(!/^[\w.-]{2,}@[\w]{2,}$/.test(pmForm.upiId)) { setPmError('Enter a valid UPI ID'); return; }
       const token = `upi_${Math.random().toString(36).slice(2,12)}`;
       const method = { id: crypto.randomUUID?.() || Date.now().toString(), type:'upi', upiId: pmForm.upiId.trim(), token, default: pmForm.setDefault };
       let list = [...paymentMethods.map(m=> ({...m, default: pmForm.setDefault ? false : m.default})), method];
@@ -400,7 +405,7 @@ const ProfilePage = () => {
                   <span className="text-white/30 group-hover:text-accent">›</span>
                 </button>
               ) : (
-                <div className="text-sm text-gray-400">No upcoming events. <button className="underline text-accent" onClick={() => navigate('/events')}>Browse events</button></div>
+                <div className="text-sm text-gray-400">No upcoming events. <button className="underline text-accent" onClick={() => navigate('/explore')}>Browse events</button></div>
               )}
             </div>
           </div>
