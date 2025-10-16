@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 
-const DeleteModal = ({ open, onClose, onConfirm, title, message }) => {
+const DeleteModal = ({ open, onClose, onConfirm, title, message, confirmText = 'Delete Forever' }) => {
   if (!open) return null;
 
   return (
@@ -23,7 +23,7 @@ const DeleteModal = ({ open, onClose, onConfirm, title, message }) => {
             onClick={onConfirm} 
             className="w-1/2 bg-red-600 text-white font-semibold py-2 rounded-lg hover:bg-red-500"
           >
-            Delete Forever
+            {confirmText}
           </button>
         </div>
       </div>

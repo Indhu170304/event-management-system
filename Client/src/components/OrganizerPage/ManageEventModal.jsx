@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Edit, Trash2 } from 'lucide-react';
 
-const ManageEventModal = ({ open, onClose, onEdit, onDelete, event }) => {
+const ManageEventModal = ({ open, onClose, onEdit, onDelete, onCancel, event }) => {
   const modalRef = useRef(null);
 
   useEffect(() => {
@@ -38,6 +38,15 @@ const ManageEventModal = ({ open, onClose, onEdit, onDelete, event }) => {
             <Edit size={20} />
             <span>Edit Event Details</span>
           </button>
+          {onCancel && (
+            <button 
+              onClick={onCancel}
+              className="w-full flex items-center gap-3 p-3 text-left text-amber-600 font-semibold rounded-lg hover:bg-amber-50 transition-colors"
+            >
+              <span className="w-5 h-5 flex items-center justify-center border border-amber-600 rounded-sm text-xs font-bold">!</span>
+              <span>Cancel Event</span>
+            </button>
+          )}
           <button 
             onClick={onDelete}
             className="w-full flex items-center gap-3 p-3 text-left text-red-600 font-semibold rounded-lg hover:bg-red-50 transition-colors"

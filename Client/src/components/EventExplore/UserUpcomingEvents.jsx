@@ -10,6 +10,9 @@ const UserUpcomingEvents = ({ tickets }) => {
     if (ticket.status !== 'Confirmed') {
       return false; 
     }
+    if(ticket.event.status !== 'Active') {
+      return false;
+    }
     const eventDate = new Date(`${ticket.event.startDate}T${ticket.event.startTime}`);   
     return eventDate >= now;
   });

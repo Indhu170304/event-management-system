@@ -1,70 +1,132 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import axios from 'axios';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Bell, Box } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import NotificationPopup from './Notification';
 import Avatar from '../ProfilePage/Avatar';
 import { api } from '../../utils/api';
+import FeedbackModal from '../ProfilePage/FeedbackModal';
 
 
 const NavBar = () => {
   const { currentUser } = useAuth();
   const [isPopupOpen, setIsPopupOpen] = useState(false);
-  const [pendingFeedback, setPendingFeedback] = useState([]);
+  const navigate = useNavigate();
+  const [notifications, setNotifications] = useState([]); 
+  const bellContainerRef = useRef(null);
+  const [isFeedbackModalOpen, setFeedbackModalOpen] = useState(false);
+  const [feedbackEvent, setFeedbackEvent] = useState(null);
+  const [userTickets, setUserTickets] = useState([]);
+
+  const unreadCount = notifications.filter(n => !n.read).length;
 
   useEffect(() => {
-    if (currentUser) {
-      const fetchPendingFeedback = async () => {
-        try {
-
-          const [ticketsRes, feedbackRes] = await Promise.all([
-            axios.get(`http://localhost:3001/tickets?userId=${currentUser.id}`),
-            axios.get(`http://localhost:3001/feedback?userId=${currentUser.id}`)
-          ]);
-
-          const userTickets = Array.isArray(ticketsRes.data) ? ticketsRes.data : [];
-          if (userTickets.length === 0) {
-            setPendingFeedback([]);
-            return; 
-          }
-
-          const submittedFeedbackEventIds = new Set((Array.isArray(feedbackRes.data) ? feedbackRes.data : []).map(fb => fb.eventId));
-
-          
-          const eventIds = [...new Set(userTickets.map(ticket => ticket.eventId))];
-          const eventsRes = await api.get(`/events`, { params: { id: eventIds } });
-          const eventsMap = new Map((Array.isArray(eventsRes.data) ? eventsRes.data : []).map(event => [event.id, event]));
-
-          
-          const combinedTickets = userTickets
-            .map(ticket => ({ ...ticket, event: eventsMap.get(ticket.eventId) }))
-            .filter(ticket => ticket.event); 
-
-         
-          const now = new Date();
-          const pending = combinedTickets.filter(ticket => {
-            const [year, month, day] = ticket.event.startDate.split('-').map(Number);
-            const [hours, minutes] = ticket.event.startTime.split(':').map(Number);
-            const eventDate = new Date(year, month - 1, day, hours, minutes);
-            
-            return eventDate <= now && !submittedFeedbackEventIds.has(ticket.event.id);
-          });
-          
-          setPendingFeedback(pending.map(t => t.event));
-
-        } catch (error) {
-          console.error("Failed to fetch notifications:", error);
-          setPendingFeedback([]);
-        }
-      };
-      fetchPendingFeedback();
-    } else {
-      setPendingFeedback([]); 
+    if (!currentUser) {
+      setNotifications([]);
+      setUserTickets([]);
+      return;
     }
+
+    const fetchData = async () => {
+      try {
+        const [notifRes, ticketsRes] = await Promise.all([
+          api.get('/notifications', { params: { userId: currentUser.id } }),
+          api.get(`/users/${currentUser.id}/tickets`)
+        ]);
+        const allNotifications = Array.isArray(notifRes.data) ? notifRes.data : [];
+        const allUserTickets = Array.isArray(ticketsRes.data) ? ticketsRes.data : [];
+        const cancelledEventIds = new Set();
+        allUserTickets.forEach(ticket => {
+            if (ticket.event && ticket.event.status === 'CANCELLED') {
+                cancelledEventIds.add(String(ticket.event.id)); // Use string for safe comparison
+            }
+        });
+        const filteredNotifications = allNotifications.filter(notification => {
+            const isReminder = notification.type === 'FEEDBACK_REMINDER' || notification.type?.startsWith('REMINDER_');
+            
+            if (isReminder) {
+                return !cancelledEventIds.has(notification.eventId);
+            }
+            return true;
+        });
+
+        setNotifications(filteredNotifications);
+        setUserTickets(allUserTickets);
+      } catch (error) {
+        console.error('Failed to fetch initial data:', error);
+      }
+    };
+
+    fetchData(); // Initial fetch
+    const interval = setInterval(fetchData, 60000); // Poll for new data every minute
+    return () => clearInterval(interval);
   }, [currentUser]);
 
-  
+  const handleItemClick = async (n) => {
+    try {
+      if (!n.read) {
+        await api.patch(`/notifications/${n.id}/read`);
+        setNotifications(prev => prev.map(x => x.id === n.id ? { ...x, read: true } : x));
+      }
+      setIsPopupOpen(false);
+    if (n.type === 'FEEDBACK_REMINDER') {
+      // Find the event associated with this feedback reminder
+      const ticket = userTickets.find(t => String(t.event.id) === n.eventId);
+      if (ticket) {
+        setFeedbackEvent(ticket.event);
+        setFeedbackModalOpen(true); // Open the feedback modal
+      } else {
+        console.error("Event data for feedback not found, navigating to tickets page.");
+        navigate('/tickets'); // Fallback if event data isn't available
+      }
+    } else {
+      // 3. For all other types, navigate to the link
+      navigate(resolveLink(n));
+    } // clicking bell toggles; item click closes popup
+    } catch (e) {
+      console.error('Failed to mark read:', e);
+    }
+  };
+  const handleFeedbackSubmit = async ({ rating, comments }) => {
+    if (!feedbackEvent) return;
+    try {
+      await api.post('/feedback', {
+        userId: currentUser.id,
+        eventId: feedbackEvent.id,
+        rating,
+        comments,
+      });
+      setFeedbackModalOpen(false);
+    } catch (error) {
+      console.error("Failed to submit feedback:", error);
+    }
+  };
+  const markAllRead = async () => {
+    if (!currentUser) return;
+    try {
+      await api.post('/notifications/mark-all-read', null, { params: { userId: currentUser.id } });
+      setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    } catch (e) {
+      console.error('Failed to mark all read:', e);
+    }
+  };
+
+  const clearAll = async () => {
+    try {
+      const ids = notifications.map(n => n.id);
+      await Promise.all(ids.map(id => api.delete(`/notifications/${id}`)));
+      setNotifications([]);
+    } catch (e) {
+      console.error('Failed to clear notifications:', e);
+    }
+  };
+
+  const resolveLink = (n) => {
+      if (n.link) return n.link;
+      if (n.type === 'FEEDBACK_REMINDER') return '/tickets';
+      if (n.eventId) return `/event/${n.eventId}`;
+      return '/profile';
+  };
 
   return (
     <>
@@ -88,21 +150,25 @@ const NavBar = () => {
               My Tickets
             </Link>
             
-            <div className="relative">
+            <div className="relative" ref={bellContainerRef}>
               <button 
                 onClick={() => setIsPopupOpen(prev => !prev)} 
                 className="text-white/70 p-2 rounded-xl hover:bg-white/10 hover:text-white transition-colors"
               >
                 <Bell className="h-5 w-5" />
-                {pendingFeedback.length > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute top-1 right-1 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-gray-800"></span>
                 )}
               </button>
               
               {isPopupOpen && (
                 <NotificationPopup 
-                  pendingFeedback={pendingFeedback} 
-                  onClose={() => setIsPopupOpen(false)} 
+                  notifications={notifications}
+                  onClose={() => setIsPopupOpen(false)}
+                  onItemClick={handleItemClick}
+                  onMarkAllRead={markAllRead}
+                  onClearAll={clearAll}
+                  anchorRef={bellContainerRef}
                 />
               )}
             </div>
@@ -116,6 +182,13 @@ const NavBar = () => {
         </div>
       </div>
     </header>
+      {isFeedbackModalOpen && (
+        <FeedbackModal
+          event={feedbackEvent} // Pass the event data to the modal
+          onClose={() => setFeedbackModalOpen(false)}
+          onSubmit={handleFeedbackSubmit}
+        />
+      )}
     </>
   );
 };

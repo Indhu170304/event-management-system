@@ -47,7 +47,7 @@ const ProfilePage = () => {
         const upcoming = new Map();
         const past = new Map();
         userTickets.forEach(ticket => {
-          if (ticket.status !== 'Confirmed' || !ticket.event) {
+          if (ticket.status !== 'Confirmed' || !ticket.event || ticket.event.status === 'CANCELLED') {
             return;
           }
           const eventDate = new Date(`${ticket.event.startDate}T${ticket.event.startTime}`);

@@ -57,10 +57,11 @@ const OrganizerEventAnalyticsPage = () => {
       try {
         const [eventRes, feedbackRes] = await Promise.all([
           api.get(`/events/${id}`),
-          axios.get(`http://localhost:3001/feedback?eventId=${id}`)
+          api.get(`/feedback/event/${id}`)  
         ]);
         setEvent(eventRes.data);
-        setFeedback(feedbackRes.data);
+        const feedbackData = feedbackRes.data;
+        setFeedback(Array.isArray(feedbackData) ? feedbackData : []);
       } catch (error) {
         console.error("Failed to fetch analytics data:", error);
       } finally {

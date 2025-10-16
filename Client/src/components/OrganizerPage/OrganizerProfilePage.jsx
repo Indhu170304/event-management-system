@@ -1,10 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import Avatar from '../ProfilePage/Avatar';
 import { useNavigate } from 'react-router-dom';
 import OrgNav from './OrgNav'; 
 import { api } from '../../utils/api';
+
+const API_URL = 'http://localhost:8888';
 
 const formatCurrency = (amount) => `₹${amount.toLocaleString('en-IN')}`;
  
@@ -18,18 +20,21 @@ const OrganizationProfilePage = () => {
  
   const [isEditModalOpen, setEditModalOpen] = useState(false);
   const [isPasswordModalOpen, setPasswordModalOpen] = useState(false);
-  const [isBankModalOpen, setBankModalOpen] = useState(false);
   const [isNotificationModalOpen, setNotificationModalOpen] = useState(false);
  
 
   const [profileForm, setProfileForm] = useState({ username: '', email: '', phone: '' });
   const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
   const [passwordError, setPasswordError] = useState('');
-  const [bankAccounts, setBankAccounts] = useState(currentUser?.bankAccounts || []);
-  const [bankForm, setBankForm] = useState({ bankName: '', accountNumber: '', ifsc: '', expiryDate: '', setDefault: false });
-  const [bankError, setBankError] = useState(null);
-  const [showAddBank, setShowAddBank] = useState(false);
-  const [confirmRemoveBank, setConfirmRemoveBank] = useState(null); // For the confirmation modal
+
+
+  const [paymentMethods, setPaymentMethods] = useState([]);
+  const [pmForm, setPmForm] = useState({ type: 'card', cardNumber: '', name: '', expiry: '', bank: '' });
+  const [pmError, setPmError] = useState(null);
+  const [pmSaving, setPmSaving] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
+  const [confirmRemove, setConfirmRemove] = useState(null);
 
  
   const [notificationPrefs, setNotificationPrefs] = useState({
@@ -45,13 +50,15 @@ const OrganizationProfilePage = () => {
 
                     const response = await api.get(`/events?organizerId=${currentUser.id}`);
                     const organizerEvents = Array.isArray(response.data) ? response.data : [];
+
+                    const activeEvents = organizerEvents.filter(event => event.status !== 'CANCELLED');
                     
-                    const totalRevenue = organizerEvents.reduce((sum, event) => sum + (event.ticketsSold || 0) * (event.ticketPrice || 0), 0);
-                    const totalTicketsSold = organizerEvents.reduce((sum, event) => sum + (event.ticketsSold || 0), 0);
+                    const totalRevenue = activeEvents.reduce((sum, event) => sum + (event.ticketsSold || 0) * (event.ticketPrice || 0), 0);
+                    const totalTicketsSold = activeEvents.reduce((sum, event) => sum + (event.ticketsSold || 0), 0);
                     
-                    setStats({ revenue: totalRevenue, ticketsSold: totalTicketsSold, eventCount: organizerEvents.length });
+                    setStats({ revenue: totalRevenue, ticketsSold: totalTicketsSold, eventCount: activeEvents.length });
                     
-                    const upcomingEvents = organizerEvents
+                    const upcomingEvents = activeEvents
                         .filter(e => new Date(`${e.startDate}T${e.startTime}`) >= new Date())
                         .sort((a,b) => new Date(`${a.startDate}T${a.startTime}`) - new Date(`${b.startDate}T${b.startTime}`));
                     
@@ -71,55 +78,136 @@ const OrganizationProfilePage = () => {
     }, [currentUser]);
 
 
-    const persistBankAccounts = async (list) => {
-        const { success } = await updateUser({ bankAccounts: list });
-        if (!success) {
-            setBankError('Failed to save changes. Please try again.');
-        } else {
-            setBankError(null);
+  const fetchPaymentMethods = useCallback(async () => {
+    if (!currentUser?.id) return;
+    try {
+      const response = await axios.get(`${API_URL}/paymentMethods?userId=${currentUser.id}`);
+      setPaymentMethods(Array.isArray(response.data) ? response.data : []);
+    } catch (error) {
+      console.error("Failed to fetch payment methods:", error);
+      setPmError("Could not load your payment methods.");
+    }
+  }, [currentUser?.id]);
+  
+  useEffect(() => {
+    if (paymentOpen) {
+      fetchPaymentMethods();
+    }
+  }, [paymentOpen, fetchPaymentMethods]);
+
+
+  const openPayment = () => { 
+    setPmForm({ type:'card', cardNumber:'', name:'', expiry:'', bank:'', setDefault: paymentMethods.length === 0 }); 
+    setPmError(null); 
+    setPaymentOpen(true); 
+  };
+
+  const detectBrand = (num) => { if(/^4/.test(num)) return 'Visa'; if(/^5[1-5]/.test(num)) return 'MasterCard'; if(/^6/.test(num)) return 'RuPay'; return 'Card'; };
+  
+  const addPaymentMethod = async () => {
+    console.log("Starting addPaymentMethod...");
+    setPmError(null);
+    
+    // --- 1. Validation ---
+    const digits = pmForm.cardNumber.replace(/\s|-/g,'');
+    if (!/^\d{13,19}$/.test(digits)) { setPmError('Enter a valid card number (13-19 digits)'); console.log("Validation failed: Card number"); return; }
+    if (!pmForm.name.trim()) { setPmError('Card holder name required'); console.log("Validation failed: Name"); return; }
+    if (!pmForm.bank.trim()) { setPmError('Bank name required'); console.log("Validation failed: Bank"); return; }
+    if (!/^\d{2}\/\d{2}$/.test(pmForm.expiry)) { setPmError('Expiry must be MM/YY'); console.log("Validation failed: Expiry"); return; }
+    console.log("Validation passed.");
+
+    setPmSaving(true);
+    try {
+      // If setting new card as default, unset the current default first
+      if (pmForm.setDefault) {
+        const currentDefault = paymentMethods.find(m => m.default);
+        if (currentDefault) {
+          await axios.patch(`${API_URL}/paymentMethods/${currentDefault.id}`, { default: false });
         }
-        return success;
-    };
+      }
 
-    const addBankAccount = async () => {
-        setBankError(null);
-        if (!bankForm.bankName.trim() || !bankForm.accountNumber.trim() || !bankForm.ifsc.trim()) {
-            setBankError('All fields are required.');
-            return;
-        }
+      // --- 2. Create the data object ---
+      const brand = detectBrand(digits);
+      
+      const newMethod = {
+        userId: currentUser.id,
+        type: 'card', brand, bank: pmForm.bank.trim(), account: digits, 
+        expiry: pmForm.expiry, name: pmForm.name.trim(), 
+        
+      };
+      
+      console.log("Attempting to save this object:", newMethod);
 
-        const newAccount = {
-            id: crypto.randomUUID?.() || Date.now().toString(),
-            ...bankForm,
-            default: bankForm.setDefault,
-        };
-        const updatedList = [
-            ...bankAccounts.map(acc => ({ ...acc, default: bankForm.setDefault ? false : acc.default })),
-            newAccount
-        ];
 
-        if (await persistBankAccounts(updatedList)) {
-            setBankForm({ bankName: '', accountNumber: '', ifsc: '', setDefault: false });
-            setShowAddBank(false);
-        }
-    };
+      await axios.post(`${API_URL}/paymentMethods`, newMethod);
+      
+      console.log("Save successful!");
 
-    const setAsDefaultBankAccount = async (id) => {
-        const updatedList = bankAccounts.map(acc => ({ ...acc, default: acc.id === id }));
-        await persistBankAccounts(updatedList);
-    };
 
-    const deleteBankAccount = async () => {
-        if (!confirmRemoveBank) return;
-        let updatedList = bankAccounts.filter(acc => acc.id !== confirmRemoveBank.id);
-        if (confirmRemoveBank.default && updatedList.length > 0 && !updatedList.some(acc => acc.default)) {
-            updatedList[0].default = true;
-        }
+      setPmForm({ type: 'card', cardNumber: '', name: '', expiry: '', bank: ''});
+      setShowAdd(false);
+      await fetchPaymentMethods();
+    } catch (error) {
+      console.error("ERROR while saving payment method:", error);
+      setPmError("Could not save the new payment method. Check console for details.");
+    } finally {
+      setPmSaving(false);
+    }
+  };
 
-        if (await persistBankAccounts(updatedList)) {
-            setConfirmRemoveBank(null);
-        }
-    };
+  const setAsDefault = async (id) => {
+    setPmSaving(true);
+    try {
+      const currentDefault = paymentMethods.find(m => m.default);
+      const operations = [];
+      if (currentDefault) {
+        operations.push(axios.patch(`${API_URL}/paymentMethods/${currentDefault.id}`, { default: false }));
+      }
+      operations.push(axios.patch(`${API_URL}/paymentMethods/${id}`, { default: true }));
+      await Promise.all(operations);
+      await fetchPaymentMethods();
+    } catch (error) {
+        console.error("Failed to set default payment method:", error);
+        setPmError("Could not update the default method.");
+    } finally {
+        setPmSaving(false);
+    }
+  };
+
+  const requestRemove = (m) => setConfirmRemove(m);
+  
+  const deletePaymentMethod = async () => { 
+    if (!confirmRemove) return; 
+    setPmSaving(true);
+    try {
+      await axios.delete(`${API_URL}/paymentMethods/${confirmRemove.id}`);
+      const wasDefault = confirmRemove.default;
+      setConfirmRemove(null);
+      const { data: remainingMethods } = await axios.get(`${API_URL}/paymentMethods?userId=${currentUser.id}`);
+      if (wasDefault && remainingMethods.length > 0) {
+        const newDefault = remainingMethods[0];
+        await axios.patch(`${API_URL}/paymentMethods/${newDefault.id}`, { default: true });
+        await fetchPaymentMethods(); 
+      } else {
+        setPaymentMethods(remainingMethods);
+      }
+    } catch (error) {
+        console.error("Failed to delete payment method:", error);
+        setPmError("Could not remove the payment method.");
+    } finally {
+        setPmSaving(false);
+    }
+  };
+
+  const brandIcon = (m) => {
+    const placeholderUrl = "https://placehold.co/48x32/ffffff/000000?text=";
+    if(m.type==='upi') return `${placeholderUrl}UPI`;
+    const b = m.brand?.toLowerCase();
+    if(b?.includes('visa')) return `${placeholderUrl}Visa`;
+    if(b?.includes('master')) return `${placeholderUrl}MC`;
+    if(b?.includes('rupay')) return `${placeholderUrl}RuPay`;
+    return `${placeholderUrl}Card`;
+  };
  
   const handleLogout = () => {
     logout();
@@ -135,10 +223,6 @@ const OrganizationProfilePage = () => {
     setEditModalOpen(true);
   }
  
-const openBankModal = () => {
-  setBankModalOpen(true);
-}
- 
   const openPasswordModal = () => {
       setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
       setPasswordError('');
@@ -153,16 +237,6 @@ const openBankModal = () => {
             console.error("Failed to save profile"); 
         }
     };
- 
-  const handleBankSave = async () => {
-     try {
-      const response = await axios.patch(`http://localhost:3001/users/${currentUser.id}`, bankForm);
-      updateUser(response.data); 
-      setBankModalOpen(false);
-    } catch (error) {
-      console.error("Failed to save bank details:", error);
-    }
-  };
  
     const handlePasswordSave = async () => {
         setPasswordError('');
@@ -230,7 +304,7 @@ const openBankModal = () => {
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden">
               <h3 className="font-semibold text-lg mb-4">Account Settings</h3>
               <ul className="divide-y divide-white/10">
-                <li onClick={openBankModal} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Payout Bank Details</span><span className="text-white/30 group-hover:text-accent">›</span></li>
+                <li onClick={openPayment} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Payout Bank Details</span><span className="text-white/30 group-hover:text-accent">›</span></li>
                 <li onClick={() => setNotificationModalOpen(true)} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Notification Preferences</span><span className="text-white/30 group-hover:text-accent">›</span></li>
                 <li onClick={openPasswordModal} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Change Password</span><span className="text-white/30 group-hover:text-accent">›</span></li>
               </ul>
@@ -304,81 +378,104 @@ const openBankModal = () => {
         </div>
       )}
  
-            {isBankModalOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
-                    <div className="w-full max-w-2xl bg-[#2a0a4a] text-white border border-white/10 rounded-2xl shadow-xl flex flex-col">
-                        {/* Header */}
-                        <div className="flex items-center justify-between gap-4 px-6 pt-6 pb-4 border-b border-white/10">
-                            <div>
-                                <h2 className="text-xl font-semibold">Payout Bank Accounts</h2>
-                                <p className="text-[11px] text-white/60 mt-1">Manage where your earnings are sent.</p>
-                            </div>
-                            <button onClick={() => { setBankModalOpen(false); setShowAddBank(false); }} className="h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/15 text-white/70 hover:text-white">&times;</button>
-                        </div>
+      {paymentOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-3xl bg-[#2a0a4a] text-white border border-white/10 rounded-2xl shadow-xl relative flex flex-col">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 px-6 pt-6 pb-4 border-b border-white/10">
+              <div>
+                <h2 className="text-xl font-semibold">Payment Methods</h2>
+                <p className="text-[11px] text-white/60 mt-1">Manage and select your saved payment options.</p>
+              </div>
+              <div className="flex items-center gap-3">
+                <button onClick={()=> setShowAdd(s=>!s)} className="px-4 py-2 text-xs font-semibold rounded-md bg-accent hover:bg-[#900433] transition">{showAdd? 'Hide Form':'Add New'}</button>
+                <button onClick={()=> { setPaymentOpen(false); setShowAdd(false); }} className="h-8 w-8 flex items-center justify-center rounded-md bg-white/10 hover:bg-white/15 text-white/70 hover:text-white">✕</button>
+              </div>
+            </div>
 
-                        {/* Add New Account Form (Togglable) */}
-                        {showAddBank && (
-                            <div className="px-6 pt-4 pb-5 border-b border-white/10">
-                                <div className="grid gap-3 sm:grid-cols-2">
-                                    <input value={bankForm.bankName} onChange={e => setBankForm(f=>({...f, bankName: e.target.value}))} placeholder="Bank Name" className="sm:col-span-2 w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40"/>
-                                    <input value={bankForm.accountNumber} onChange={e => setBankForm(f=>({...f, accountNumber: e.target.value}))} placeholder="Account Number" className="w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40"/>
-                                    <input value={bankForm.ifsc} onChange={e => setBankForm(f=>({...f, ifsc: e.target.value}))} placeholder="IFSC Code" className="w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40"/>
-                                    <input 
-                                        value={bankForm.expiryDate} 
-                                        onChange={e => setBankForm(f => ({...f, expiryDate: e.target.value}))} 
-                                        placeholder="Expiry Date (MM/YY)" 
-                                        className="sm:col-span-2 w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40"
-                                    />
-                                </div>
-                                <label className="flex items-center gap-2 text-xs cursor-pointer select-none mt-3"><input type="checkbox" checked={bankForm.setDefault} onChange={e=> setBankForm(f=>({...f, setDefault:e.target.checked}))} className="h-4 w-4 rounded border-white/30 bg-white/10 accent-accent" />Set as default</label>
-                                {bankError && <p className="text-[11px] text-red-400 mt-2">{bankError}</p>}
-                                <div className="flex justify-end mt-2"><button onClick={addBankAccount} className="px-5 py-2 text-xs font-semibold rounded-md bg-accent hover:bg-[#900433]">Save Account</button></div>
-                            </div>
-                        )}
+            {showAdd && (
+              <div className="px-6 pt-4 pb-5 border-b border-white/10">
+                <div className="flex flex-wrap items-center justify-center gap-4 mb-4">
+                  <div className="flex rounded-md overflow-hidden border border-white/15">
+                    <button className={`px-5 py-2 text-xs font-medium transition bg-accent`}>Card</button>
+                  </div>
+                  <label className="flex items-center gap-2 text-[11px] cursor-pointer select-none">
+                    {/* <input type="checkbox" checked={pmForm.setDefault} onChange={e=> setPmForm(f=>({...f, setDefault:e.target.checked}))} className="h-4 w-4 rounded border-white/30 bg-white/10 accent-accent" /> */}
+                    <span className="text-white/70">Set default</span>
+                  </label>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <input value={pmForm.cardNumber} onChange={e=> setPmForm(f=>({...f, cardNumber:e.target.value}))} placeholder="Card Number" className="w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-accent" />
+                  </div>
+                  <input value={pmForm.name} onChange={e=> setPmForm(f=>({...f, name:e.target.value}))} placeholder="Name on Card" className="w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-accent" />
+                  <input value={pmForm.bank} onChange={e=> setPmForm(f=>({...f, bank:e.target.value}))} placeholder="Bank" className="w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-accent" />
+                  <div>
+                    <input value={pmForm.expiry} onChange={e=> { let v=e.target.value.replace(/[^\d]/g,''); if(v.length>4) v=v.slice(0,4); if(v.length>2) v=v.slice(0,2)+'/'+v.slice(2); setPmForm(f=>({...f, expiry:v})); }} placeholder="MM/YY" className="w-full bg-black/30 border border-white/15 rounded-lg px-3 py-2 text-xs placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-accent" />
+                  </div>
+                </div>
+                {pmError && <p className="text-[11px] text-red-400 mt-2">{pmError}</p>}
+                <div className="flex items-center justify-between mt-4">
+                  <p className="text-[10px] text-white/45">Details are tokenized via provider (demo placeholder).</p>
+                  <button onClick={addPaymentMethod} disabled={pmSaving} className="px-5 py-2 text-xs font-semibold rounded-md bg-accent hover:bg-[#900433] disabled:opacity-50 flex items-center gap-2">{pmSaving && <span className="h-3 w-3 border-2 border-white/30 border-t-white rounded-full animate-spin" />}Save Method</button>
+                </div>
+              </div>
+            )}
 
-                        {/* List of Saved Accounts */}
-                        <div className="px-6 py-6">
-                            {bankAccounts.length === 0 ? (
-                                <div className="p-6 text-center"><p className="text-sm text-white/70">No payout accounts saved.</p></div>
-                            ) : (
-                                <div className="space-y-3">
-                                    {bankAccounts.map(acc => (
-                                        <div key={acc.id} className="border border-white/10 rounded-xl bg-white/5 p-3 flex items-center gap-4">
-                                            <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-medium flex items-center gap-2">{acc.bankName} {acc.default && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30 uppercase tracking-wide">Default</span>}</p>
-                                                <p className="text-xs text-white/55 mt-0.5">A/C: •••• {acc.accountNumber.slice(-4)} · IFSC: {acc.ifsc}</p>
-                                            </div>
-                                            <div className="flex gap-2">
-                                                {!acc.default && <button onClick={() => setAsDefaultBankAccount(acc.id)} className="px-2 py-1 text-[10px] rounded-md bg-white/10 hover:bg-white/15">Default</button>}
-                                                <button onClick={() => setConfirmRemoveBank(acc)} className="px-2 py-1 text-[10px] rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30">Remove</button>
-                                            </div>
-                                        </div>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-                        
-                        {/* Footer */}
-                        <div className="px-6 py-4 border-t border-white/10 flex justify-end gap-3">
-                            {!showAddBank && <button onClick={()=> setShowAddBank(true)} className="px-4 py-2 text-xs font-medium rounded-md bg-white/10 hover:bg-white/15">Add New Account</button>}
-                            <button onClick={()=> { setBankModalOpen(false); setShowAddBank(false); }} className="px-4 py-2 text-xs font-medium rounded-md bg-accent hover:bg-[#900433]">Done</button>
-                        </div>
-                    </div>
+            <div className="px-6 py-6">
+              {paymentMethods.length === 0 ? (
+                <div className="p-6 border border-white/10 rounded-xl bg-white/5 text-center">
+                  <p className="text-sm text-white/70 mb-3">No payment methods saved.</p>
+                  {!showAdd && <button onClick={()=> setShowAdd(true)} className="px-5 py-2 text-xs font-semibold rounded-md bg-accent hover:bg-[#900433]">Add Method</button>}
                 </div>
-            )}
-            {confirmRemoveBank && (
-                <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
-                    <div className="w-full max-w-sm bg-[#2a0a4a] border border-white/10 rounded-xl p-6 text-white">
-                        <h3 className="text-lg font-semibold mb-3">Remove Bank Account</h3>
-                        <p className="text-sm text-white/70 mb-6">Are you sure you want to remove the account at {confirmRemoveBank.bankName} ending in {confirmRemoveBank.accountNumber.slice(-4)}?</p>
-                        <div className="flex justify-end gap-3">
-                            <button onClick={() => setConfirmRemoveBank(null)} className="px-3 py-1.5 text-xs rounded-md bg-white/10 hover:bg-white/15">Cancel</button>
-                            <button onClick={deleteBankAccount} className="px-3 py-1.5 text-xs rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30">Remove</button>
+              ) : (
+                <div className="grid gap-4 sm:grid-cols-2">
+                {paymentMethods.map(m => (
+                    <div key={m.id} className="border border-white/10 rounded-xl bg-white/5 p-3 flex flex-col gap-2">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-12 flex items-center justify-center rounded-md bg-white/10 overflow-hidden">
+                          <img src={brandIcon(m)} alt={m.brand || 'Brand'} className="h-5 object-contain" />
                         </div>
+                        <div className="flex-1 min-w-0">
+                          {m.type==='card' ? (
+                            <p className="text-[13px] font-medium truncate flex items-center gap-1">{m.brand}{m.bank && <span className="text-white/50 font-normal">· {m.bank}</span>} {m.default && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30 uppercase tracking-wide">Default</span>}</p>
+                          ) : (
+                            <p className="text-[13px] font-medium flex items-center gap-1">UPI {m.default && <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-accent/20 text-accent border border-accent/30 uppercase tracking-wide">Default</span>}</p>
+                          )}
+                          <p className="text-[10px] text-white/55 mt-0.5">
+                            {m.type==='card' ? `•••• ${m.account.slice(-4)} · Exp ${m.expiry}` : m.upiId}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-2 pt-1">
+                        {!m.default && <button onClick={()=> setAsDefault(m.id)} className="px-2 py-1 text-[10px] rounded-md bg-white/10 hover:bg-white/15">Default</button>}
+                        <button onClick={()=> requestRemove(m)} className="px-2 py-1 text-[10px] rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30">Remove</button>
+                      </div>
                     </div>
+                  ))}
                 </div>
-            )}
-     
+              )}
+            </div>
+
+            <div className="px-6 py-4 border-t border-white/10 flex justify-end gap-3">
+              {!showAdd && <button onClick={()=> setShowAdd(true)} className="px-4 py-2 text-xs font-medium rounded-md bg-white/10 hover:bg-white/15">Add</button>}
+              <button onClick={()=> { setPaymentOpen(false); setShowAdd(false); }} className="px-4 py-2 text-xs font-medium rounded-md bg-accent hover:bg-[#900433]">Done</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmRemove && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
+          <div className="w-full max-w-sm bg-[#2a0a4a] border border-white/10 rounded-xl p-6 text-white relative">
+            <h3 className="text-lg font-semibold mb-3">Remove Payment Method</h3>
+            <p className="text-sm text-white/70 mb-6">Are you sure you want to remove this {confirmRemove.type === 'card' ? `${confirmRemove.brand} card ending in ${confirmRemove.account}` : `UPI ID ${confirmRemove.upiId}`}?</p>
+            <div className="flex justify-end gap-3">
+              <button onClick={()=> setConfirmRemove(null)} className="px-3 py-1.5 text-xs rounded-md bg-white/10 hover:bg-white/15">Cancel</button>
+              <button onClick={deletePaymentMethod} className="px-3 py-1.5 text-xs rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30">Remove</button>
+            </div>
+          </div>
+        </div>
+      )}     
       {isNotificationModalOpen && (
         <div className="modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-lg bg-[#2a0a4a] border border-white/10 rounded-2xl p-6 relative text-white">

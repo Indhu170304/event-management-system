@@ -2,6 +2,7 @@ import React from 'react';
 import { formatDate } from '../../utils/formatters';
  
 const TicketCard = ({ ticket, onClick, isPast = false, isCancelled= false }) => {
+  const isEventCancelled = ticket?.event?.status === 'CANCELLED';
   return (
     <div className='relative'>
     <button
@@ -12,6 +13,7 @@ const TicketCard = ({ ticket, onClick, isPast = false, isCancelled= false }) => 
         ${isCancelled ? 'opacity-60 cursor-not-allowed' 
           : 'hover:shadow-lg hover:shadow-purple-500/20 hover:border-white/20'
         }`}
+      aria-label={isEventCancelled ? 'Cancelled ticket' : 'Ticket'}
     >
       <div className="w-1/4 md:w-1/5">
         <img src={ticket.event.imageData} alt="Event Poster" className="h-full w-full object-cover" />
@@ -25,9 +27,14 @@ const TicketCard = ({ ticket, onClick, isPast = false, isCancelled= false }) => 
         {isCancelled && (
           <div className="mt-2">
             <span className="inline-block bg-red-900/50 text-red-400 text-xs font-bold uppercase px-2 py-1 rounded-full border border-red-500/30">
-              Cancelled
+             Ticket Cancelled
             </span>
           </div>
+        )}
+        {isEventCancelled && (
+          <span className="mt-2 w-fit inline-block px-2 py-0.5 text-xs font-semibold rounded border border-amber-400/40 bg-amber-500/15 text-amber-200">
+           Event Cancelled
+          </span>
         )}
       </div>
       <div className="w-1/4 md:w-1/5 p-4 flex flex-col items-center justify-center border-l-2 border-dashed border-white/20 relative">

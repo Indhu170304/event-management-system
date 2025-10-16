@@ -32,7 +32,7 @@ const EventList = ({ events }) => {
 
     const filtered = events.filter(event => {
       
-      const eventDates = new Date(event.startDate);
+      const eventDates = new Date(`${event.endDate}T${event.endTime}`);
       const isCurrentOrFuture = eventDates >= now;
       if (!isCurrentOrFuture) return false;
 

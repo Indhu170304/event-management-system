@@ -109,6 +109,14 @@ const handlePaymentSuccess = async () => {
         await api.post(`/users/${currentUser.id}/tickets`, {
             eventId: event.id, // The userId is now in the URL path
         });
+      // Create a server-side notification for the user
+      await api.post('/notifications', {
+        userId: currentUser.id,
+        type: 'BOOKING_CONFIRMED',
+        title: event.eventName,
+        message: 'Your booking is confirmed. See details.',
+        link: `/event/${event.id}`,
+      });
     } catch (error) {
         console.error("Failed to book ticket:", error);
         alert("There was an error booking your ticket. Please try again.");

@@ -14,6 +14,7 @@ const OrganizerHomePage = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
@@ -28,9 +29,19 @@ const OrganizerHomePage = () => {
 
   const { upcomingEvents, pastEvents } = useMemo(() => {
     const now = new Date();
-    const upcoming = myEvents.filter(event => new Date(`${event.startDate}T${event.startTime}:00`) >= now);
-    const past = myEvents.filter(event => new Date(`${event.startDate}T${event.startTime}:00`) < now);
-    return { upcomingEvents: upcoming, pastEvents: past };
+    // const upcoming = [];
+    // const past = [];
+
+    const upcoming = myEvents.filter(event => {
+      const eventDate = new Date(`${event.startDate}T${event.startTime}:00`);
+      return eventDate >= now && event.status !== 'CANCELLED';
+    });
+    const past = myEvents.filter(event => {
+      const eventDate = new Date(`${event.startDate}T${event.startTime}:00`);
+      return eventDate < now || event.status === 'CANCELLED';
+    });
+
+    return { upcomingEvents : upcoming, pastEvents : past };
   }, [myEvents]);
 
   const openManageModal = (event) => {
@@ -48,6 +59,11 @@ const OrganizerHomePage = () => {
     setIsDeleteModalOpen(true); 
   };
 
+  const handleCancelConfirm = () => {
+    setIsManageModalOpen(false);
+    setIsCancelConfirmOpen(true);
+  };
+
   const handleDelete = async () => {
     try {
       await api.delete(`/events/${selectedEvent.id}`);
@@ -56,6 +72,18 @@ const OrganizerHomePage = () => {
       console.error("Failed to delete event:", error);
     } finally {
       setIsDeleteModalOpen(false);
+      setSelectedEvent(null);
+    }
+  };
+
+  const handleCancel = async () => {
+    try {
+      await api.post(`/events/${selectedEvent.id}/cancel`);
+      setMyEvents(prev => prev.map(ev => ev.id === selectedEvent.id ? { ...ev, status: 'CANCELLED' } : ev));
+    } catch (e) {
+      console.error('Failed to cancel event', e);
+    } finally {
+      setIsCancelConfirmOpen(false);
       setSelectedEvent(null);
     }
   };
@@ -86,6 +114,7 @@ const OrganizerHomePage = () => {
         onClose={() => setIsManageModalOpen(false)}
         onEdit={handleEdit}
         onDelete={handleDeleteConfirm}
+        onCancel={handleCancelConfirm}
         event={selectedEvent}
       />
       <DeleteModal
@@ -94,6 +123,14 @@ const OrganizerHomePage = () => {
         onConfirm={handleDelete}
         title="Confirm Deletion"
         message="Are you sure? This action is permanent and cannot be undone."
+      />
+      <DeleteModal
+        open={isCancelConfirmOpen}
+        onClose={() => setIsCancelConfirmOpen(false)}
+        onConfirm={handleCancel}
+        title="Cancel Event"
+        message="Cancel this event? Attendees will no longer be able to register. (Data kept)."
+        confirmText="Confirm Cancel"
       />
       </>
   );

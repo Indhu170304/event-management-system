@@ -17,7 +17,7 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean
@@ -32,7 +32,11 @@ public class SecurityConfig {
                 .requestMatchers( "/tickets", "/tickets/**").authenticated()
                 .requestMatchers("/users/{userId}/**").authenticated()
                 .requestMatchers(HttpMethod.GET, "/users/{userId}/tickets").authenticated()
+                .requestMatchers("/notifications", "/notifications/**").permitAll()
+                .requestMatchers("/feedback", "/feedback/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/feedback").authenticated()
                 .anyRequest().authenticated()
+
             );
 
         return http.build();

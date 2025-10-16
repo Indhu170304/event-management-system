@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityNotFoundException;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class TicketService {
@@ -31,9 +32,13 @@ public class TicketService {
 
         // Business Rule: Check if the event is sold out
         
-        if (event.getTicketsSold() >= event.getCapacityValue()) {
-            throw new IllegalStateException("Event is sold out.");
+        if(event.getStatus() != null && "CANCELLED".equals(event.getStatus())) {
+            throw new IllegalStateException("Cannot book ticket for a cancelled event.");
         }
+
+        // if (event.getTicketsSold() >= event.getCapacityValue()) {
+        //     throw new IllegalStateException("Event is sold out.");
+        // }
 
         Ticket ticket = new Ticket();
         ticket.setUser(user);
@@ -76,5 +81,14 @@ public class TicketService {
     
     public List<Ticket> getTicketsByUserAndEventAndStatus(Long userId, Long eventId, String status) {
         return ticketRepository.findByUserIdAndEventIdAndStatus(userId, eventId, status);
+    }
+
+    public List<String> findUserIdsByEventId(Long eventId) {
+        return ticketRepository.findByEventId(eventId)
+                .stream()
+                .map(ticket -> ticket.getUser().getId()) // Get the User object from the ticket, then its ID
+                .distinct() 
+                .map(String::valueOf)// Ensure each user ID appears only once
+                .collect(Collectors.toList());
     }
 }

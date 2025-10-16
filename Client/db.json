@@ -120,6 +120,14 @@
       "phone": "2223334444",
       "password": "Dett123@",
       "role": "organizer"
+    },
+    {
+      "id": "0f01",
+      "username": "Itachi",
+      "email": "Itachi23@gmail.com",
+      "phone": "2223334444",
+      "password": "Dett123@",
+      "role": "user"
     }
   ],
   "tickets": [

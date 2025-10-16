@@ -47,7 +47,7 @@ public class Event {
     private Integer ticketPrice;
 
     
-    private Integer capacityValue;
+    private int capacityValue;
 
     private String organizerId; 
     private String organizer;
@@ -64,5 +64,10 @@ public class Event {
     @Column(columnDefinition = "LONGTEXT")
     private String imageData;
 
+    private String status = "ACTIVE";
+    private Instant cancelledAt;
+    private Instant updatedAt;
+
+    
 
 }

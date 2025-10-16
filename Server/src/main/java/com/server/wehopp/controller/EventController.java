@@ -1,5 +1,6 @@
 package com.server.wehopp.controller;
 
+import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -7,6 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.server.wehopp.entity.Event;
 import com.server.wehopp.service.EventService;
@@ -21,6 +23,13 @@ public class EventController {
 
     @PostMapping
     public ResponseEntity<Event> create(@RequestBody Event e) {
+        // Event saved = eventService.create(e);
+        // URI location = ServletUriComponentsBuilder
+        //         .fromCurrentRequest()
+        //         .path("/{id}")
+        //         .buildAndExpand(saved.getId())
+        //         .toUri();
+        // return ResponseEntity.created(location).body(saved);
         return ResponseEntity.ok(eventService.create(e));
     }
 
@@ -65,5 +74,10 @@ public class EventController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         eventService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<Event> cancel(@PathVariable Long id) {
+        return ResponseEntity.ok(eventService.cancel(id));
     }
 }

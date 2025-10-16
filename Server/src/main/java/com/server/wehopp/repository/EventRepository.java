@@ -8,4 +8,5 @@ import com.server.wehopp.entity.Event;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
     List<Event> findByOrganizerId(String organizerId);
+    List<Event> findByStartDateBetween(String fromDate, String toDate);
 }
