@@ -35,7 +35,6 @@ const ProfilePage = () => {
   const [pmSaving, setPmSaving] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
 
-  // --- Main Data Fetching for Tickets ---
   useEffect(() => {
     if (!currentUser?.id) { setLoading(false); return; }
     const fetchData = async () => {

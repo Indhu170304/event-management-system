@@ -1,6 +1,6 @@
 package com.server.wehopp.controller;
 
-import java.net.URI;
+// import java.net.URI;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+// import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.server.wehopp.entity.Event;
 import com.server.wehopp.service.EventService;

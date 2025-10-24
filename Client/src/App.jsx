@@ -59,7 +59,7 @@ function App() {
       <Route path="/organizer-login" element={<AdminPage />} />
       <Route path="/organizer-register" element={<AdminPage />} />
       
-      <Route element={<ProtectedRoute allowedRoles={['user', 'organizer']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['USER', 'ORGANIZER']} />}>
         <Route path="/explore" element={<HomePage events={events} />} />
         <Route path="/event/:id" element={<EventDetailPage />} />
         <Route path="/payment" element={<PaymentPage />} />
@@ -67,7 +67,7 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
       
-      <Route element={<ProtectedRoute allowedRoles={['organizer']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['ORGANIZER']} />}>
         
         <Route path="/organizer" element={<OrganizerHomePage />} />
          <Route path="/organizer/event/:id/analytics" element={<OrganizerEventAnalyticsPage />} />
