@@ -8,6 +8,8 @@ import java.time.LocalTime;
 import java.time.ZoneId;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -33,6 +35,8 @@ public class NotificationScheduler {
     @Autowired
     private TicketService ticketService;
 
+    private static final Logger logger = LoggerFactory.getLogger(NotificationScheduler.class);
+
     private static Instant toInstant(String date, String time) {
         if (date == null || time == null) return null;
         try {
@@ -56,6 +60,7 @@ public class NotificationScheduler {
     public void sendTimeBasedNotifications() {
         Instant now = Instant.now();
 
+        logger.debug("Scheduler tick sendTimeBasedNotifications at {}", now);
         List<Event> events = eventRepository.findAll();
         for (Event ev : events) {
             Instant start = toInstant(ev.getStartDate(), ev.getStartTime());
@@ -83,13 +88,16 @@ public class NotificationScheduler {
                 String orgLink = "/organizer/event/" + eventId + "/analytics";
                 if (t24Window && !notificationService.exists(orgId, "ORG_REMINDER_T24H", orgLink)) {
                     notificationService.orgStartingSoon(orgId, eventId, ev.getEventName());
+                    logger.info("Sent organizer 24h reminder organizerId={} eventId={}", orgId, eventId);
                 }
                 if (t1Window && !notificationService.exists(orgId, "ORG_REMINDER_T1H", orgLink)) {
                     notificationService.orgStartingIn1h(orgId, eventId, ev.getEventName());
+                    logger.info("Sent organizer 1h reminder organizerId={} eventId={}", orgId, eventId);
                 }
                 // If any feedback exists, notify organizer once
                 if (feedbackService.hasAnyFeedback(ev.getId()) && !notificationService.exists(orgId, "ORG_FEEDBACK_RECEIVED", orgLink)) {
                     notificationService.orgFeedbackReceived(orgId, eventId, ev.getEventName());
+                    logger.info("Notified organizer about feedback organizerId={} eventId={}", orgId, eventId);
                 }
             }
         }
@@ -98,6 +106,7 @@ public class NotificationScheduler {
   @Scheduled(fixedDelay = 60000) // 1 hour
     public void sendFeedbackReminders() {
         Instant now = Instant.now();
+        logger.debug("Scheduler tick sendFeedbackReminders at {}", now);
         List<Event> allEvents = eventRepository.findAll();
 
         for (Event event : allEvents) {
@@ -120,6 +129,7 @@ public class NotificationScheduler {
                     
                     if (!hasFeedback && !reminderExists) {
                         notificationService.feedbackReminder(userId, eventIdStr, event.getEventName());
+                        logger.info("Sent feedback reminder userId={} eventId={}", userId, eventIdStr);
                     }
                 }
             }

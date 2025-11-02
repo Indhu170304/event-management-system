@@ -44,6 +44,7 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/auth", "/auth/**").permitAll()
+                .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .requestMatchers(HttpMethod.GET, "/users").hasAnyRole("USER", "ORGANIZER")
                 .requestMatchers(HttpMethod.PUT, "/users/{id}").hasAnyRole("USER", "ORGANIZER")
                 .requestMatchers(HttpMethod.PUT, "/users/{id}/change-password").hasAnyRole("USER", "ORGANIZER")

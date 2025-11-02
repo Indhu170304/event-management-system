@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -22,12 +24,16 @@ public class EventService {
     @Autowired
     private TicketService ticketService;
 
+    private static final Logger logger = LoggerFactory.getLogger(EventService.class);
+
     public Event create(Event e) {
         if (e.getCreatedAt() == null) {
             e.setCreatedAt(Instant.now());
         }
         e.setUpdatedAt(Instant.now());
-        return eventRepository.save(e);
+        Event saved = eventRepository.save(e);
+        logger.info("Event created id={} name={} organizerId={}", saved.getId(), saved.getEventName(), saved.getOrganizerId());
+        return saved;
     }
 
     public Event update(Long id, Event incoming) {
@@ -53,11 +59,12 @@ public class EventService {
             existing.setUpdatedAt(Instant.now());
             Event saved = eventRepository.save(existing);
 
-            // Organizer full update: notify all ticket holders
             List<String> userIds = ticketService.findUserIdsByEventId(saved.getId());
+            logger.debug("Event update triggers {} notifications eventId={}", userIds.size(), saved.getId());
             for (String uid : userIds) {
                 notificationService.eventUpdated(uid, String.valueOf(saved.getId()), saved.getEventName());
             }
+            logger.info("Event updated id={}", saved.getId());
             return saved;
         }).orElseThrow(() -> new RuntimeException("Event not found"));
     }
@@ -65,7 +72,6 @@ public class EventService {
     public Event partialUpdate(Long id, Event incoming) {
         return eventRepository.findById(id).map(existing -> {
             boolean meaningfulChanged = false;
-            // Only update non-null values from incoming
             if (incoming.getEventName() != null) { meaningfulChanged |= !incoming.getEventName().equals(existing.getEventName()); existing.setEventName(incoming.getEventName()); }
             if (incoming.getStartDate() != null) { meaningfulChanged |= !incoming.getStartDate().equals(existing.getStartDate()); existing.setStartDate(incoming.getStartDate()); }
             if (incoming.getStartTime() != null) { meaningfulChanged |= !incoming.getStartTime().equals(existing.getStartTime()); existing.setStartTime(incoming.getStartTime()); }
@@ -83,7 +89,6 @@ public class EventService {
             if (incoming.getOrganizerId() != null) existing.setOrganizerId(incoming.getOrganizerId());
             if (incoming.getOrganizer() != null) existing.setOrganizer(incoming.getOrganizer());
             if (incoming.getImageData() != null) { meaningfulChanged |= !incoming.getImageData().equals(existing.getImageData()); existing.setImageData(incoming.getImageData()); }
-            // Runtime fields should not trigger notifications
             if (incoming.getTicketsSold() != null) existing.setTicketsSold(incoming.getTicketsSold());
             if (incoming.getIsRegistered() != null) existing.setIsRegistered(incoming.getIsRegistered());
             if (incoming.getCreatedAt() != null) existing.setCreatedAt(incoming.getCreatedAt());
@@ -92,10 +97,12 @@ public class EventService {
 
             if (meaningfulChanged) {
                 List<String> userIds = ticketService.findUserIdsByEventId(saved.getId());
+                logger.debug("Event partialUpdate triggers {} notifications eventId={}", userIds.size(), saved.getId());
                 for (String uid : userIds) {
                     notificationService.eventUpdated(uid, String.valueOf(saved.getId()), saved.getEventName());
                 }
             }
+            logger.info("Event partially updated id={}", saved.getId());
             return saved;
         }).orElseThrow(() -> new RuntimeException("Event not found"));
     }
@@ -111,7 +118,7 @@ public class EventService {
     }
 
     public List<Event> getByOrganizer(String organizerId) {
-        return eventRepository.findByOrganizerId(organizerId); // include CANCELLED for organizer view
+        return eventRepository.findByOrganizerId(organizerId); 
     }
 
     public List<Event> getByIds(Iterable<Long> ids) {
@@ -119,6 +126,7 @@ public class EventService {
     }
 
     public void delete(Long id) {
+        logger.warn("Event delete id={}", id);
         eventRepository.deleteById(id);
     }
 
@@ -127,11 +135,12 @@ public class EventService {
             existing.setStatus("CANCELLED");
             existing.setCancelledAt(Instant.now());
             Event saved = eventRepository.save(existing);
-            // Notify all ticket holders
             List<String> userIds = ticketService.findUserIdsByEventId(saved.getId());
+            logger.debug("Event cancel triggers {} notifications eventId={}", userIds.size(), saved.getId());
             for (String uid : userIds) {
                 notificationService.eventCancelled(uid, String.valueOf(saved.getId()), saved.getEventName());
             }
+            logger.info("Event cancelled id={}", saved.getId());
             return saved;
         }).orElseThrow(() -> new RuntimeException("Event not found"));
     }

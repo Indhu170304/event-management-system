@@ -25,16 +25,14 @@ const MyTicketsPage = () => {
       const fetchMyTicketsAndEvents = async () => {
         setLoading(true);
             try {
-                // ✅ FIX: Single API call gets all tickets (confirmed, cancelled, etc.)
                 const ticketsResponse = await api.get(`/users/${currentUser.id}/tickets`);
                 const userTickets = Array.isArray(ticketsResponse.data) ? ticketsResponse.data : [];
 
-                // Filter tickets on the frontend based on their status and date
                 const now = new Date();
-                const upcoming = userTickets.filter(t => t.status === 'Confirmed' && new Date(t.event.startDate) >= now);
-                const past = userTickets.filter(t => t.status === 'Confirmed' && new Date(t.event.startDate) < now);
+                const upcoming = userTickets.filter(t => t.status === 'Confirmed' && new Date(`${t.event.endDate}T${t.event.endTime}`) >= now);
+                const past = userTickets.filter(t => t.status === 'Confirmed' && new Date(`${t.event.endDate}T${t.event.endTime}`) < now);
                 const cancelled = userTickets.filter(t => t.status === 'Cancelled');
-                // You could also create a 'cancelled' list to display if you want
+
                 
                 setUpcomingTickets(upcoming);
                 setPastTickets(past);

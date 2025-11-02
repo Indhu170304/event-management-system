@@ -3,6 +3,8 @@ package com.server.wehopp.service;
 import java.time.Instant;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -27,6 +29,8 @@ public class FeedbackService {
     @Autowired
     private UserRepository userRepository;
 
+    private static final Logger logger = LoggerFactory.getLogger(FeedbackService.class);
+
     public Feedback submitFeedback(FeedbackRequestDTO request) {
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(()-> new IllegalArgumentException("User not found"));
@@ -39,7 +43,9 @@ public class FeedbackService {
         feedback.setComments(request.getComments());
         feedback.setCreatedAt(Instant.now());
 
-        return feedbackRepository.save(feedback);
+        Feedback saved = feedbackRepository.save(feedback);
+        logger.info("Feedback submitted id={} eventId={} userId={} rating={}", saved.getId(), request.getEventId(), request.getUserId(), request.getRating());
+        return saved;
     }
 
     public List<Feedback> getFeedbackByEventId(Long eventId) {

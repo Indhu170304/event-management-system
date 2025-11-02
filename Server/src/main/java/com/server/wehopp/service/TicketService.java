@@ -6,11 +6,15 @@ import com.server.wehopp.entity.User;
 import com.server.wehopp.repository.EventRepository;
 import com.server.wehopp.repository.TicketRepository;
 import com.server.wehopp.repository.UserRepository;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import jakarta.persistence.EntityNotFoundException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -21,48 +25,56 @@ public class TicketService {
     @Autowired private UserRepository userRepository;
     @Autowired private EventRepository eventRepository;
 
+    private static final Logger logger = LoggerFactory.getLogger(TicketService.class);
+
     @Transactional
-    public Ticket createTicket(Long userId, Long eventId) {
+    public List<Ticket> createTicket(Long userId, Long eventId, Integer quantity) {
+        int numToBook = (quantity == null || quantity < 1) ? 1 : quantity;
+        logger.debug("CreateTicket start userId={} eventId={}", userId, eventId);
         User user = userRepository.findById(userId)
             .orElseThrow(() -> new EntityNotFoundException("User not found"));
         Event event = eventRepository.findById(eventId)
             .orElseThrow(() -> new EntityNotFoundException("Event not found"));
-
-        // Business Rule: Prevent booking a confirmed ticket twice
-
-        // Business Rule: Check if the event is sold out
-        
         if(event.getStatus() != null && "CANCELLED".equals(event.getStatus())) {
+            logger.warn("Attempt to book cancelled event eventId={}", eventId);
             throw new IllegalStateException("Cannot book ticket for a cancelled event.");
         }
 
-        // if (event.getTicketsSold() >= event.getCapacityValue()) {
-        //     throw new IllegalStateException("Event is sold out.");
-        // }
+        List<Ticket> ticketsToSave = new ArrayList<>();
+        Instant bookingTime = Instant.now();
 
-        Ticket ticket = new Ticket();
-        ticket.setUser(user);
-        ticket.setEvent(event);
-        ticket.setBookingDate(Instant.now());
-        ticket.setStatus("Confirmed");
+        for (int i = 0; i < numToBook; i++) {
+            Ticket ticket = new Ticket();
+            ticket.setUser(user);
+            ticket.setEvent(event);
+            ticket.setBookingDate(bookingTime);
+            ticket.setStatus("Confirmed");
+            ticketsToSave.add(ticket);
+        }
+
+        List<Ticket> savedTickets = ticketRepository.saveAll(ticketsToSave);
         
-        event.setTicketsSold(event.getTicketsSold() + 1);
+        event.setTicketsSold(event.getTicketsSold() + numToBook);
         eventRepository.save(event);
 
-        return ticketRepository.save(ticket);
+        logger.info("{} tickets created for userId={} eventId={}", savedTickets.size(), userId, eventId);
+        return savedTickets;
     }
     
     @Transactional
     public Ticket cancelTicket(Long ticketId, Long userId) {
+        logger.debug("CancelTicket start ticketId={} userId={}", ticketId, userId);
         Ticket ticket = ticketRepository.findById(ticketId).orElseThrow(() -> new EntityNotFoundException("Ticket not found"));
 
         // Security Check: Ensure the user owns this ticket
         if (!ticket.getUser().getId().equals(userId)) {
+            logger.warn("Unauthorized cancel attempt ticketId={} requestedBy={}", ticketId, userId);
             throw new SecurityException("User is not authorized to cancel this ticket.");
         }
         
         // Business Rule: Do nothing if already cancelled
         if ("Cancelled".equals(ticket.getStatus())) {
+             logger.info("Ticket already cancelled ticketId={}", ticketId);
             return ticket;
         }
 
@@ -72,7 +84,9 @@ public class TicketService {
         event.setTicketsSold(Math.max(0, event.getTicketsSold() - 1));
         eventRepository.save(event);
 
-        return ticketRepository.save(ticket);
+        Ticket saved = ticketRepository.save(ticket);
+        logger.info("Ticket cancelled id={} userId={} eventId={}", saved.getId(), userId, ticket.getEvent().getId());
+        return saved;
     }
 
     public List<Ticket> getTicketsByUserId(Long userId) {
@@ -86,9 +100,9 @@ public class TicketService {
     public List<String> findUserIdsByEventId(Long eventId) {
         return ticketRepository.findByEventId(eventId)
                 .stream()
-                .map(ticket -> ticket.getUser().getId()) // Get the User object from the ticket, then its ID
+                .map(ticket -> ticket.getUser().getId()) 
                 .distinct() 
-                .map(String::valueOf)// Ensure each user ID appears only once
+                .map(String::valueOf)
                 .collect(Collectors.toList());
     }
 }

@@ -5,8 +5,8 @@ import Avatar from '../ProfilePage/Avatar';
 import { useNavigate } from 'react-router-dom';
 import OrgNav from './OrgNav'; 
 import { api } from '../../utils/api';
+import CountdownTimer from '../ProfilePage/CountdownTimer';
 
-const API_URL = 'http://localhost:8888';
 
 const formatCurrency = (amount) => `₹${amount.toLocaleString('en-IN')}`;
  
@@ -20,7 +20,6 @@ const OrganizationProfilePage = () => {
  
   const [isEditModalOpen, setEditModalOpen] = useState(false);
   const [isPasswordModalOpen, setPasswordModalOpen] = useState(false);
-  const [isNotificationModalOpen, setNotificationModalOpen] = useState(false);
  
 
   const [profileForm, setProfileForm] = useState({ username: '', email: '', phone: '' });
@@ -37,12 +36,7 @@ const OrganizationProfilePage = () => {
   const [confirmRemove, setConfirmRemove] = useState(null);
 
  
-  const [notificationPrefs, setNotificationPrefs] = useState({
-    weeklySummary: true,
-    newBookings: false,
-    promotional: true
-  });
- 
+
     useEffect(() => {
         if (currentUser) {
             const fetchOrganizerData = async () => {
@@ -68,12 +62,6 @@ const OrganizationProfilePage = () => {
                 }
             };
             fetchOrganizerData();
-
-            setNotificationPrefs({
-                weeklySummary: currentUser.weeklySummary || false,
-                newBookings: currentUser.newBookings || false,
-                promotional: currentUser.promotional || false,
-            });
         }
     }, [currentUser]);
 
@@ -81,7 +69,7 @@ const OrganizationProfilePage = () => {
   const fetchPaymentMethods = useCallback(async () => {
     if (!currentUser?.id) return;
     try {
-      const response = await axios.get(`${API_URL}/paymentMethods?userId=${currentUser.id}`);
+      const response = await api.get(`/paymentMethods?userId=${currentUser.id}`);
       setPaymentMethods(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Failed to fetch payment methods:", error);
@@ -122,7 +110,7 @@ const OrganizationProfilePage = () => {
       if (pmForm.setDefault) {
         const currentDefault = paymentMethods.find(m => m.default);
         if (currentDefault) {
-          await axios.patch(`${API_URL}/paymentMethods/${currentDefault.id}`, { default: false });
+          await api.patch(`/paymentMethods/${currentDefault.id}`, { default: false });
         }
       }
 
@@ -139,7 +127,7 @@ const OrganizationProfilePage = () => {
       console.log("Attempting to save this object:", newMethod);
 
 
-      await axios.post(`${API_URL}/paymentMethods`, newMethod);
+      await api.post(`/paymentMethods`, newMethod);
       
       console.log("Save successful!");
 
@@ -161,9 +149,9 @@ const OrganizationProfilePage = () => {
       const currentDefault = paymentMethods.find(m => m.default);
       const operations = [];
       if (currentDefault) {
-        operations.push(axios.patch(`${API_URL}/paymentMethods/${currentDefault.id}`, { default: false }));
+        operations.push(api.patch(`/paymentMethods/${currentDefault.id}`, { default: false }));
       }
-      operations.push(axios.patch(`${API_URL}/paymentMethods/${id}`, { default: true }));
+      operations.push(api.patch(`/paymentMethods/${id}`, { default: true }));
       await Promise.all(operations);
       await fetchPaymentMethods();
     } catch (error) {
@@ -180,13 +168,15 @@ const OrganizationProfilePage = () => {
     if (!confirmRemove) return; 
     setPmSaving(true);
     try {
-      await axios.delete(`${API_URL}/paymentMethods/${confirmRemove.id}`);
+      await api.delete(`/paymentMethods/${confirmRemove.id}`,{
+        params: { userId: currentUser.id }
+      });
       const wasDefault = confirmRemove.default;
       setConfirmRemove(null);
-      const { data: remainingMethods } = await axios.get(`${API_URL}/paymentMethods?userId=${currentUser.id}`);
+      const { data: remainingMethods } = await api.get(`/paymentMethods?userId=${currentUser.id}`);
       if (wasDefault && remainingMethods.length > 0) {
         const newDefault = remainingMethods[0];
-        await axios.patch(`${API_URL}/paymentMethods/${newDefault.id}`, { default: true });
+        await api.patch(`/paymentMethods/${newDefault.id}`, { default: true });
         await fetchPaymentMethods(); 
       } else {
         setPaymentMethods(remainingMethods);
@@ -258,20 +248,6 @@ const OrganizationProfilePage = () => {
         }
     };
  
-  const toggleNotificationPref = (pref) => {
-    setNotificationPrefs(prev => ({ ...prev, [pref]: !prev[pref] }));
-  };
- 
-  const handleNotificationSave = async () => {
-     try {
-      const response = await axios.patch(`http://localhost:8888/users/${currentUser.id}`, { notificationPrefs });
-      updateUser(response.data); 
-      setNotificationModalOpen(false);
-    } catch (error) {
-      console.error("Failed to save notification preferences:", error);
-    }
-  }
- 
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
  
   if (!currentUser) {
@@ -305,7 +281,6 @@ const OrganizationProfilePage = () => {
               <h3 className="font-semibold text-lg mb-4">Account Settings</h3>
               <ul className="divide-y divide-white/10">
                 <li onClick={openPayment} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Payout Bank Details</span><span className="text-white/30 group-hover:text-accent">›</span></li>
-                <li onClick={() => setNotificationModalOpen(true)} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Notification Preferences</span><span className="text-white/30 group-hover:text-accent">›</span></li>
                 <li onClick={openPasswordModal} className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group"><span className="text-sm">Change Password</span><span className="text-white/30 group-hover:text-accent">›</span></li>
               </ul>
             </div>
@@ -318,21 +293,22 @@ const OrganizationProfilePage = () => {
                   <p className="text-sm text-gray-400">Total Revenue</p>
                   <p className="text-2xl font-bold">{formatCurrency(stats.revenue)}</p>
                 </div>
-                {/* <div className="bg-white/5 p-4 rounded-lg">
-                  <p className="text-sm text-gray-400">Next Payout (Est.)</p>
-                  <p className="text-2xl font-bold">{formatCurrency(stats.revenue * 0.4)}</p>
-                </div> */}
               </div>
               <button onClick={() => navigate('/organizer')} className="w-full mt-4 py-3 rounded-lg bg-accent text-white font-semibold text-sm hover:bg-[#900433] transition">View All Events</button>
             </div>
             <div className="bg-white/5 border border-white/10 rounded-2xl p-6 relative overflow-hidden">
               <h3 className="font-semibold text-lg mb-4">Next Upcoming Event</h3>
               {nextEvent ? (
+                <>
+                <CountdownTimer 
+                    targetDate={`${nextEvent.startDate}T${nextEvent.startTime}`} 
+                  />
                 <div className="w-full text-left flex items-center gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition group">
                     <div className="h-14 w-14 rounded-xl overflow-hidden bg-white/10 flex items-center justify-center text-lg font-semibold"><img src={nextEvent.imageData} alt={nextEvent.eventName} className="object-cover h-full w-full"/></div>
                     <div className="flex-1"><p className="font-semibold group-hover:text-accent text-sm md:text-base">{nextEvent.eventName}</p><p className="text-xs text-gray-300 mt-1">{formatDate(nextEvent.startDate)} · {nextEvent.startTime}</p><p className="text-xs text-gray-400 mt-1">{nextEvent.location}</p></div>
                     <span className="text-white/30 group-hover:text-accent">›</span>
                 </div>
+                </>
               ) : (
                 <div className="text-sm text-gray-400">No upcoming events scheduled.</div>
               )}
@@ -476,33 +452,6 @@ const OrganizationProfilePage = () => {
           </div>
         </div>
       )}     
-      {isNotificationModalOpen && (
-        <div className="modal fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-          <div className="w-full max-w-lg bg-[#2a0a4a] border border-white/10 rounded-2xl p-6 relative text-white">
-            <button onClick={() => setNotificationModalOpen(false)} className="absolute top-3 right-3 text-white/60 hover:text-white">&times;</button>
-            <h2 className="text-xl font-semibold mb-4">Notification Preferences</h2>
-            <div className="space-y-6 text-sm">
-                <div className="border-t border-white/10 pt-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-accent mb-3">Event &amp; Sales Updates</h3>
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between gap-4"><div><p className="font-medium">Weekly Summary</p><p className="text-xs text-white/50">Send a weekly report of sales and performance.</p></div><button onClick={() => toggleNotificationPref('weeklySummary')} className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${notificationPrefs.weeklySummary ? 'bg-accent' : 'bg-white/20'}`}><span className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${notificationPrefs.weeklySummary ? 'translate-x-5' : 'translate-x-1'}`}></span></button></div>
-                      <div className="flex items-center justify-between gap-4"><div><p className="font-medium">New Bookings</p><p className="text-xs text-white/50">Notify me instantly about every new ticket sold.</p></div><button onClick={() => toggleNotificationPref('newBookings')} className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${notificationPrefs.newBookings ? 'bg-accent' : 'bg-white/20'}`}><span className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${notificationPrefs.newBookings ? 'translate-x-5' : 'translate-x-1'}`}></span></button></div>
-                    </div>
-                </div>
-                <div className="border-t border-white/10 pt-6">
-                    <h3 className="text-xs font-semibold uppercase tracking-wide text-accent mb-3">Platform Updates &amp; Promotions</h3>
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between gap-4"><div><p className="font-medium">Promotional Opportunities</p><p className="text-xs text-white/50">Inform me about opportunities to feature my events.</p></div><button onClick={() => toggleNotificationPref('promotional')} className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${notificationPrefs.promotional ? 'bg-accent' : 'bg-white/20'}`}><span className={`inline-block h-5 w-5 transform rounded-full bg-white transition ${notificationPrefs.promotional ? 'translate-x-5' : 'translate-x-1'}`}></span></button></div>
-                    </div>
-                </div>
-              <div className="flex justify-end gap-3 pt-4">
-                <button onClick={() => setNotificationModalOpen(false)} className="px-4 py-2 text-sm rounded-lg bg-white/10 hover:bg-white/15">Cancel</button>
-                <button onClick={handleNotificationSave} className="px-4 py-2 text-sm font-semibold rounded-lg bg-accent hover:bg-[#900433]">Save Preferences</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 };

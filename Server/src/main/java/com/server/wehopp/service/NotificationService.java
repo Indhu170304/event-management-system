@@ -4,6 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ public class NotificationService {
 
     @Autowired
     private NotificationRepository notificationRepository;
+
+    private static final Logger logger = LoggerFactory.getLogger(NotificationService.class);
 
     public List<Notification> getForUser(String userId) {
         return notificationRepository.findByUserIdOrderByCreatedAtDesc(userId);
@@ -46,7 +50,9 @@ public class NotificationService {
                     n.setRead(false);
                     n.setCreatedAt(Instant.now());
                     n.setEventId(eventId);
-                    return notificationRepository.save(n);
+                    Notification saved = notificationRepository.save(n);
+                    logger.info("Notification created id={} userId={} type={}", saved.getId(), userId, type);
+                    return saved;
                 });
         }
         Notification n = new Notification();
@@ -58,7 +64,9 @@ public class NotificationService {
         n.setRead(false);
         n.setCreatedAt(Instant.now());
         n.setEventId(eventId);
-        return notificationRepository.save(n);
+        Notification saved = notificationRepository.save(n);
+        logger.info("Notification created id={} userId={} type={}", saved.getId(), userId, type);
+        return saved;
     }
 
     @Transactional
@@ -70,12 +78,15 @@ public class NotificationService {
             }
         }
         notificationRepository.saveAll(list);
+        logger.info("Marked all notifications read userId={} count={}", userId, list.size());
     }
 
     public Notification markRead(Long id) {
         return notificationRepository.findById(id).map(n -> {
             n.setRead(true);
+            logger.info("Notification marked read id={}", id);
             return notificationRepository.save(n);
+            
         }).orElseThrow(() -> new NoSuchElementException("Notification not found"));
     }
 
@@ -83,6 +94,7 @@ public class NotificationService {
         if (!notificationRepository.existsById(id)) {
             throw new NoSuchElementException("Notification not found");
         }
+        logger.info("Notification deleted id={}", id);
         notificationRepository.deleteById(id);
     }
 

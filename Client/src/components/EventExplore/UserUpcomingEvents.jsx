@@ -7,13 +7,13 @@ const UserUpcomingEvents = ({ tickets }) => {
 
 
   const registeredUpcoming = tickets.filter(ticket => {
-    if (ticket.status !== 'Confirmed') {
+    if (ticket.status === 'Cancelled') {
       return false; 
     }
-    if(ticket.event.status !== 'Active') {
+    if(ticket.event.status !== 'ACTIVE') {
       return false;
     }
-    const eventDate = new Date(`${ticket.event.startDate}T${ticket.event.startTime}`);   
+    const eventDate = new Date(`${ticket.event.endDate}T${ticket.event.endTime}`);   
     return eventDate >= now;
   });
 

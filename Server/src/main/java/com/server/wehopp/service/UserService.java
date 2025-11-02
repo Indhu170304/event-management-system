@@ -3,6 +3,8 @@ package com.server.wehopp.service;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,9 @@ public class UserService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class); 
 
     public User createUser(User user) {
         if(userRepository.findByEmail(user.getEmail()).isPresent())
@@ -65,7 +70,9 @@ public class UserService {
         existingUser.setEmail(u.getEmail());
         existingUser.setPhone(u.getPhone());
 
-        return userRepository.save(existingUser);
+        User saved = userRepository.save(existingUser);
+        logger.info("User updated id={} email={}", saved.getId(), saved.getEmail());
+        return saved;
 
     }
 
@@ -77,12 +84,14 @@ public class UserService {
         
         if(!passwordEncoder.matches(currentPassword, u.getPassword()))
         {
+            logger.warn("Password change rejected (wrong current password) userId={}", id);
             throw new InvalidCredentialsException("Current password is incorrect");
         }
 
 
         u.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(u);
+        logger.info("Password changed userId={}", id);
         return true;
     }
 }

@@ -8,6 +8,7 @@ import {api} from '../../utils/api'
 
 import upiImg from '../../assets/upi.png';
 import cardImg from '../../assets/card.png';
+import { TicketQuantityModal } from './TicketQuantityModal';
 
 const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSuccess, customUpiId }) => {
   const [step, setStep] = useState(initialStep);
@@ -74,9 +75,13 @@ const PaymentPage = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [modalContent, setModalContent] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const [isQuantityModalOpen, setIsQuantityModalOpen] = useState(false);
+  const [ticketQuantity, setTicketQuantity] = useState(1);
+
   useEffect(() => {
     if (currentUser) {
-      axios.get(`http://localhost:8888/paymentMethods?userId=${currentUser.id}`)
+      api.get(`/paymentMethods?userId=${currentUser.id}`)
         .then(res => {
           const methods = res.data;
           setPaymentMethods(methods);
@@ -105,16 +110,15 @@ const PaymentPage = () => {
 const handlePaymentSuccess = async () => {
     if (!currentUser || !event) return;
     try {
-        // ✅ FIX: Updated URL structure and request body
         await api.post(`/users/${currentUser.id}/tickets`, {
-            eventId: event.id, // The userId is now in the URL path
+            eventId: event.id, 
+            quantity : ticketQuantity
         });
-      // Create a server-side notification for the user
       await api.post('/notifications', {
         userId: currentUser.id,
         type: 'BOOKING_CONFIRMED',
         title: event.eventName,
-        message: 'Your booking is confirmed. See details.',
+        message: `Your booking for ${ticketQuantity} ticket(s) is confirmed. See details.`,
         link: `/event/${event.id}`,
       });
     } catch (error) {
@@ -124,7 +128,7 @@ const handlePaymentSuccess = async () => {
 };  
 
 
-  const handleContinue = () => {
+  const proceedToPayment = () => {
     if (selectedMethod === 'any-upi') {
       if (!customUpiId || !/^\w[\w.\-]{1,}@\w{2,}$/.test(customUpiId)) {
         alert('Please enter a valid UPI ID (e.g., yourname@bank).');
@@ -135,6 +139,15 @@ const handlePaymentSuccess = async () => {
       setModalContent('processing');
     }
     setIsModalOpen(true);
+  };
+
+  const handleContinue = () => {
+    setIsQuantityModalOpen(true);
+  };
+
+  const handleQuantityConfirm = () => {
+    setIsQuantityModalOpen(false); 
+    proceedToPayment(); 
   };
 
   const handleModalCloseAndNavigate = () => {
@@ -200,6 +213,14 @@ const handlePaymentSuccess = async () => {
             </div>
           </div>
         </div>
+        <TicketQuantityModal
+          isOpen={isQuantityModalOpen}
+          onClose={() => setIsQuantityModalOpen(false)}
+          onConfirm={handleQuantityConfirm}
+          quantity={ticketQuantity}
+          setQuantity={setTicketQuantity}
+          maxTickets={10} 
+        />
         {isModalOpen && <PaymentFlowModal
           initialStep={modalContent}
           event={event}

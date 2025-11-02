@@ -33,11 +33,11 @@ const OrganizerHomePage = () => {
     // const past = [];
 
     const upcoming = myEvents.filter(event => {
-      const eventDate = new Date(`${event.startDate}T${event.startTime}:00`);
+      const eventDate = new Date(`${event.endDate}T${event.endTime}`);
       return eventDate >= now && event.status !== 'CANCELLED';
     });
     const past = myEvents.filter(event => {
-      const eventDate = new Date(`${event.startDate}T${event.startTime}:00`);
+      const eventDate = new Date(`${event.endDate}T${event.endTime}`);
       return eventDate < now || event.status === 'CANCELLED';
     });
 

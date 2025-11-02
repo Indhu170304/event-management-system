@@ -7,8 +7,9 @@ import NavBar from '../EventExplore/NavBar';
 import { formatDate, formatTime } from '../../utils/formatters';
 import { useNavigate } from 'react-router-dom';
 import {api} from '../../utils/api'
+import ConfirmCancelModal from '../PaymentProcess/ConfirmCancelModal';
+import CountdownTimer from './CountdownTimer';
 
-const API_URL = 'http://localhost:8888';
 
 const ProfilePage = () => {
   const [upcomingTickets, setUpcomingTickets] = useState([]);
@@ -26,6 +27,9 @@ const ProfilePage = () => {
   const [notifOpen, setNotifOpen] = useState(false);
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(null);
+  const [ticketToCancel, setTicketToCancel] = useState(null);
+  const [cancellingTicketId, setCancellingTicketId] = useState(null);
+  const [cancelError, setCancelError] = useState('');
   const { currentUser, logout, updateUser, changePassword } = useAuth();
   const navigate = useNavigate();
 
@@ -72,11 +76,36 @@ const ProfilePage = () => {
     fetchData();
   }, [currentUser?.id]);
 
+  const handleInitialCancel = (ticket) => {
+    setSelectedTicket(null); 
+    setTicketToCancel(ticket); 
+  };
+
+  const handleConfirmCancel = async () => {
+    if (!ticketToCancel) return;
+    setCancellingTicketId(ticketToCancel.id);
+    setCancelError('');
+    try {
+      // Call the same backend endpoint
+      await api.patch(`/users/${currentUser.id}/tickets/${ticketToCancel.id}/cancel`);
+      
+      // Update the UI instantly
+      setUpcomingTickets(prev => prev.filter(t => t.id !== ticketToCancel.id));
+      // Optionally, you could add a 'cancelledTickets' list here too
+      
+      setTicketToCancel(null); // Close the confirmation modal
+    } catch (error) {
+      console.error("Cancellation error:", error);
+      setCancelError('Failed to cancel ticket. Please try again.');
+    } finally {
+      setCancellingTicketId(null);
+    }
+  };
   // --- Payment Method Fetching Logic ---
   const fetchPaymentMethods = useCallback(async () => {
     if (!currentUser?.id) return;
     try {
-      const response = await axios.get(`${API_URL}/paymentMethods?userId=${currentUser.id}`);
+      const response = await api.get(`/paymentMethods?userId=${currentUser.id}`);
       setPaymentMethods(Array.isArray(response.data) ? response.data : []);
     } catch (error) {
       console.error("Failed to fetch payment methods:", error);
@@ -109,7 +138,7 @@ const ProfilePage = () => {
     if (phone && !/^\d{10}$/.test(phone)) { setSaveError('Phone must be 10 digits'); setSaving(false); return; }
     try {
       if (email !== currentUser.email) {
-        const { data: existing } = await axios.get(`${API_URL}/users`, { params: { email } });
+        const { data: existing } = await api.get(`/users`, { params: { email } });
         if (Array.isArray(existing) && existing.length > 0 && existing[0].id !== currentUser.id) {
           setSaveError('Email already in use'); setSaving(false); return; }
       }
@@ -160,7 +189,7 @@ const ProfilePage = () => {
       if (pmForm.setDefault) {
         const currentDefault = paymentMethods.find(m => m.default);
         if (currentDefault) {
-          await axios.patch(`${API_URL}/paymentMethods/${currentDefault.id}`, { default: false });
+          await api.patch(`/paymentMethods/${currentDefault.id}`, { default: false });
         }
       }
 
@@ -173,13 +202,9 @@ const ProfilePage = () => {
         expiry: pmForm.expiry, name: pmForm.name.trim(), 
         
       };
-      
-      console.log("Attempting to save this object:", newMethod);
 
 
-      await axios.post(`${API_URL}/paymentMethods`, newMethod);
-      
-      console.log("Save successful!");
+      await api.post(`/paymentMethods`, newMethod);
 
 
       setPmForm({ type: 'card', cardNumber: '', name: '', expiry: '', bank: ''});
@@ -199,9 +224,9 @@ const ProfilePage = () => {
       const currentDefault = paymentMethods.find(m => m.default);
       const operations = [];
       if (currentDefault) {
-        operations.push(axios.patch(`${API_URL}/paymentMethods/${currentDefault.id}`, { default: false }));
+        operations.push(api.patch(`/paymentMethods/${currentDefault.id}`, { default: false }));
       }
-      operations.push(axios.patch(`${API_URL}/paymentMethods/${id}`, { default: true }));
+      operations.push(api.patch(`/paymentMethods/${id}`, { default: true }));
       await Promise.all(operations);
       await fetchPaymentMethods();
     } catch (error) {
@@ -218,13 +243,15 @@ const ProfilePage = () => {
     if (!confirmRemove) return; 
     setPmSaving(true);
     try {
-      await axios.delete(`${API_URL}/paymentMethods/${confirmRemove.id}`);
+      await api.delete(`/paymentMethods/${confirmRemove.id}`, {
+        params: { userId: currentUser.id }
+      });
       const wasDefault = confirmRemove.default;
       setConfirmRemove(null);
-      const { data: remainingMethods } = await axios.get(`${API_URL}/paymentMethods?userId=${currentUser.id}`);
+      const { data: remainingMethods } = await api.get(`/paymentMethods?userId=${currentUser.id}`);
       if (wasDefault && remainingMethods.length > 0) {
         const newDefault = remainingMethods[0];
-        await axios.patch(`${API_URL}/paymentMethods/${newDefault.id}`, { default: true });
+        await api.patch(`/paymentMethods/${newDefault.id}`, { default: true });
         await fetchPaymentMethods(); 
       } else {
         setPaymentMethods(remainingMethods);
@@ -251,7 +278,7 @@ const ProfilePage = () => {
   if (!currentUser) return <div className="pt-28 text-center text-white">Please log in to view your profile.</div>;
 
   const attendedCount = pastTickets.length;
-  const nextEvent = upcomingTickets.sort((a, b) => new Date(a.event.startDate) - new Date(b.event.startDate))[0];
+  const nextEvent = upcomingTickets.sort((a, b) => new Date(`${a.event.endDate}T${a.event.endTime}`) - new Date(`${b.event.endDate}T${b.event.endTime}`))[0];
 
   const primaryBtn = 'px-4 py-2 rounded-lg text-sm font-semibold bg-accent hover:bg-[#900433] transition';
   const secondaryBtn = 'px-4 py-2 rounded-lg text-sm font-semibold bg-primary hover:bg-[#4f25b0] transition';
@@ -290,7 +317,6 @@ const ProfilePage = () => {
               <h3 className="font-semibold text-lg mb-4">Account Settings</h3>
               <ul className="divide-y divide-white/10">
                 <li className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group" onClick={openPassword}><span className="text-sm">Change Password</span><span className="text-white/30 group-hover:text-accent">›</span></li>
-                <li className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group" onClick={()=> setNotifOpen(true)}> <span className="text-sm">Notification Preferences</span><span className="text-white/30 group-hover:text-accent">›</span></li>
                 <li className="py-3 flex items-center justify-between cursor-pointer hover:text-accent group" onClick={openPayment}><span className="text-sm">Payment Methods</span><span className="text-white/30 group-hover:text-accent">›</span></li>
               </ul>
             </div>
@@ -305,6 +331,10 @@ const ProfilePage = () => {
             <div className={cardBase}>
               <h3 className="font-semibold text-lg mb-4">Your next event</h3>
               {nextEvent ? (
+                <>
+                <CountdownTimer 
+                    targetDate={`${nextEvent.event.startDate}T${nextEvent.event.startTime}`} 
+                  />
                 <button onClick={() => setSelectedTicket(nextEvent)} className="w-full text-left flex items-center gap-4 p-3 rounded-xl bg-white/5 hover:bg-white/10 transition group">
                   <div className="h-14 w-14 rounded-xl overflow-hidden bg-white/10 flex items-center justify-center text-lg font-semibold">
                     {nextEvent.event.imageData ? <img src={nextEvent.event.imageData} alt={nextEvent.event.eventName} className="object-cover h-full w-full" /> : nextEvent.event.eventName.charAt(0)}
@@ -316,6 +346,7 @@ const ProfilePage = () => {
                   </div>
                   <span className="text-white/30 group-hover:text-accent">›</span>
                 </button>
+                </>
               ) : (
                 <div className="text-sm text-gray-400">No upcoming events. <button className="underline text-accent" onClick={() => navigate('/explore')}>Browse events</button></div>
               )}
@@ -324,8 +355,7 @@ const ProfilePage = () => {
         </div>
       </main>
 
-      {/* --- ALL MODALS --- */}
-      {selectedTicket && <TicketModal ticket={selectedTicket} event={selectedTicket.event} onClose={() => setSelectedTicket(null)} />}
+      {selectedTicket && <TicketModal ticket={selectedTicket} event={selectedTicket.event} onClose={() => setSelectedTicket(null)} isPast={new Date(selectedTicket.event.startDate) < new Date()}/>}
       {editOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
           <div className="w-full max-w-md bg-[#2a0a4a] border border-white/10 rounded-2xl p-6 relative text-white">
@@ -477,7 +507,7 @@ const ProfilePage = () => {
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4">
           <div className="w-full max-w-sm bg-[#2a0a4a] border border-white/10 rounded-xl p-6 text-white relative">
             <h3 className="text-lg font-semibold mb-3">Remove Payment Method</h3>
-            <p className="text-sm text-white/70 mb-6">Are you sure you want to remove this {confirmRemove.type === 'card' ? `${confirmRemove.brand} card ending in ${confirmRemove.account}` : `UPI ID ${confirmRemove.upiId}`}?</p>
+            <p className="text-sm text-white/70 mb-6">Are you sure you want to remove this {confirmRemove.type === 'card' ? `${confirmRemove.brand} card ending in ${confirmRemove.account.slice(-4)}` : `UPI ID ${confirmRemove.upiId}`}?</p>
             <div className="flex justify-end gap-3">
               <button onClick={()=> setConfirmRemove(null)} className="px-3 py-1.5 text-xs rounded-md bg-white/10 hover:bg-white/15">Cancel</button>
               <button onClick={deletePaymentMethod} className="px-3 py-1.5 text-xs rounded-md bg-red-500/20 text-red-300 hover:bg-red-500/30">Remove</button>
@@ -485,6 +515,24 @@ const ProfilePage = () => {
           </div>
         </div>
       )}
+      {selectedTicket && (
+        <TicketModal
+          ticket={selectedTicket}
+          event={selectedTicket.event}
+          onClose={() => setSelectedTicket(null)}
+          onInitialCancel={handleInitialCancel}
+          isPast={new Date(selectedTicket.event.startDate) < new Date()}
+        />
+      )}
+      <ConfirmCancelModal
+        open={!!ticketToCancel}
+        onClose={() => setTicketToCancel(null)}
+        onConfirm={handleConfirmCancel}
+        title="Confirm Cancellation"
+        message={`Are you sure you want to cancel your ticket for "${ticketToCancel?.event.eventName}"?`}
+        error={cancelError}
+        isLoading={!!cancellingTicketId}
+      />
     </>
   );
 };

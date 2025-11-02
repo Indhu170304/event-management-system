@@ -5,9 +5,13 @@ import com.server.wehopp.entity.PaymentMethod;
 import com.server.wehopp.entity.User;
 import com.server.wehopp.repository.PaymentMethodRepository;
 import com.server.wehopp.repository.UserRepository;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityNotFoundException;
+
 import java.util.List;
 
 @Service
@@ -17,6 +21,8 @@ public class PaymentMethodService {
     private PaymentMethodRepository paymentMethodRepository;
     @Autowired
     private UserRepository userRepository;
+
+    private static final Logger logger = LoggerFactory.getLogger(PaymentMethodService.class);
 
     public List<PaymentMethod> getPaymentMethodsByUserId(Long userId) {
         return paymentMethodRepository.findByUserId(userId);
@@ -35,7 +41,9 @@ public class PaymentMethodService {
         newMethod.setExpiry(request.getExpiry());
         newMethod.setName(request.getName());
 
-        return paymentMethodRepository.save(newMethod);
+        PaymentMethod saved = paymentMethodRepository.save(newMethod);
+        logger.info("Payment method added id={} userId={} type={} brand={} ", saved.getId(), request.getUserId(), saved.getType(), saved.getBrand());
+        return saved;
     }
 
     public void deletePaymentMethod(Long id, Long userId) {
@@ -43,9 +51,11 @@ public class PaymentMethodService {
                 .orElseThrow(() -> new EntityNotFoundException("PaymentMethod not found"));
 
         if (!toDelete.getUser().getId().equals(userId)) {
+            logger.warn("Unauthorized delete attempt for payment method id={} by userId={}", id, userId);
             throw new SecurityException("User not authorized to delete this payment method");
         }
         
+        logger.info("Payment method deleted id={} userId={}", id, userId);
         paymentMethodRepository.delete(toDelete);
     }
 }
