@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { formatDate2 } from '../../utils/formatters';
 
 const RegisteredEventCard = ({ event }) => {
-  const eventDate = new Date(`${event.startDate}T${event.startTime}`);
+  const eventDate = new Date(`${event.endDate}T${event.endTime}`);
   const formattedDate = formatDate2(eventDate);
 
   return (
@@ -14,7 +14,7 @@ const RegisteredEventCard = ({ event }) => {
       transition={{ type: "spring", stiffness: 400, damping: 20 }}
     >
       <img
-        src={event.imageUrl}
+        src={event.imageData}
         alt={event.title}
         className="w-20 h-20 object-cover rounded-md"
       />

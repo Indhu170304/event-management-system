@@ -120,6 +120,14 @@
       "phone": "2223334444",
       "password": "Dett123@",
       "role": "organizer"
+    },
+    {
+      "id": "0f01",
+      "username": "Itachi",
+      "email": "Itachi23@gmail.com",
+      "phone": "2223334444",
+      "password": "Dett123@",
+      "role": "user"
     }
   ],
   "tickets": [
@@ -143,6 +151,27 @@
       "userId": "8d0d",
       "bookingDate": "2025-10-01T09:38:13.030Z",
       "status": "Confirmed"
+    },
+    {
+      "id": "T6560",
+      "eventId": 3,
+      "userId": 8,
+      "bookingDate": "2025-10-08T08:49:02.272Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T8592",
+      "eventId": 7,
+      "userId": 14,
+      "bookingDate": "2025-10-09T11:58:32.773Z",
+      "status": "Confirmed"
+    },
+    {
+      "id": "T2718",
+      "eventId": 7,
+      "userId": 14,
+      "bookingDate": "2025-10-09T12:02:02.772Z",
+      "status": "Confirmed"
     }
   ],
   "feedback": [
@@ -152,6 +181,20 @@
       "eventId": "p1s2",
       "rating": 4,
       "comments": "Nicee"
+    }
+  ],
+  "paymentMethods": [
+    {
+      "id": "6ecd",
+      "userId": 14,
+      "type": "card",
+      "brand": "Card",
+      "bank": "adad",
+      "account": "234567890087555",
+      "expiry": "12/34",
+      "name": "fga",
+      "token": "tok_gxj1pzyewv",
+      "default": true
     }
   ]
 }

@@ -28,7 +28,13 @@ const EventList = ({ events }) => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+    
+
     const filtered = events.filter(event => {
+      
+      const eventDates = new Date(`${event.endDate}T${event.endTime}`);
+      const isCurrentOrFuture = eventDates >= now;
+      if (!isCurrentOrFuture) return false;
 
       const categoryMatch = filters.category === 'All' || event.category === filters.category;
 

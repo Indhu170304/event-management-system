@@ -1,0 +1,41 @@
+02-11-2025 15:10:19 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 15492 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
+02-11-2025 15:10:19 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
+02-11-2025 15:10:24 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
+02-11-2025 15:10:27 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
+02-11-2025 15:10:27 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
+02-11-2025 15:10:27 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 8 ms
+02-11-2025 15:10:27 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 8.779 seconds (process running for 11.122)
+02-11-2025 15:10:28 INFO  [main] c.s.w.controller.TicketController a329d5b0  - Create ticket(s) userId=1 eventId=50 quantity=2
+02-11-2025 15:10:28 INFO  [main] c.s.w.filter.RequestLoggingFilter a329d5b0  - POST /users/1/tickets status=201 duration=505ms
+02-11-2025 15:11:29 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 32612 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
+02-11-2025 15:11:29 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
+02-11-2025 15:11:34 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
+02-11-2025 15:11:35 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
+02-11-2025 15:11:35 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
+02-11-2025 15:11:35 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 0 ms
+02-11-2025 15:11:35 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 6.728 seconds (process running for 8.561)
+02-11-2025 15:11:35 INFO  [main] c.s.w.controller.TicketController 8e7f78c3  - Create ticket(s) userId=1 eventId=50 quantity=2
+02-11-2025 15:11:35 INFO  [main] c.s.w.filter.RequestLoggingFilter 8e7f78c3  - POST /users/1/tickets status=201 duration=404ms
+02-11-2025 15:12:40 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 1476 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
+02-11-2025 15:12:40 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
+02-11-2025 15:12:45 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
+02-11-2025 15:12:46 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
+02-11-2025 15:12:46 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
+02-11-2025 15:12:46 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 0 ms
+02-11-2025 15:12:46 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 6.44 seconds (process running for 9.057)
+02-11-2025 15:12:46 INFO  [main] c.s.w.controller.TicketController f9b8127c  - Create ticket(s) userId=1 eventId=50 quantity=2
+02-11-2025 15:12:46 INFO  [main] c.s.w.filter.RequestLoggingFilter f9b8127c  - POST /users/1/tickets status=201 duration=398ms
+02-11-2025 15:13:13 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 27340 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
+02-11-2025 15:13:13 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
+02-11-2025 15:13:17 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
+02-11-2025 15:13:18 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
+02-11-2025 15:13:18 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
+02-11-2025 15:13:18 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 11 ms
+02-11-2025 15:13:18 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 6.349 seconds (process running for 8.153)
+02-11-2025 15:13:19 INFO  [main] c.s.w.controller.TicketController a3bcec17  - Create ticket(s) userId=1 eventId=50 quantity=2
+02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter a3bcec17  - POST /users/1/tickets status=201 duration=236ms
+02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter 2f1236f3  - GET /users/1/tickets status=200 duration=31ms
+02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter a5d8db0c  - POST /users/1/tickets status=403 duration=11ms
+02-11-2025 15:13:19 WARN  [main] c.s.w.controller.TicketController 6295e2db  - Cancel ticket ticketId=100 userId=1
+02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter 6295e2db  - PATCH /users/1/tickets/100/cancel status=200 duration=7ms
+02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter c63a7a78  - GET /users/1/tickets status=200 duration=6ms

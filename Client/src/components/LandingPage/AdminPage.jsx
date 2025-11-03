@@ -74,9 +74,9 @@ const AdminPage = ({ initialMode }) => {
             setAuthMessage('');
             let result;
             if (isLogin) {
-                result = await login(values, 'organizer');
+                result = await login(values, 'ORGANIZER');
             } else {
-                result = await register(values, 'organizer');
+                result = await register(values, 'ORGANIZER');
                 if (result.success) {
                     resetForm();
                     setIsLogin(true);

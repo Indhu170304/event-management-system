@@ -6,7 +6,9 @@ import 'swiper/css/pagination';
 import { Link } from 'react-router-dom';
 
 const FeatureEventsCarousel = ({ events }) => {
+  
   const upcomingEvents = [...events]
+    .filter(event => new Date(event.startDate) >= new Date())
     .sort((a, b) => new Date(a.date) - new Date(b.date))
     .slice(0, 4);
 

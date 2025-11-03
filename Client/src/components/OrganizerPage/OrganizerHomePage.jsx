@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import OrganizerEventCard from './OrganizerEventCard';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import OrgNav from './OrgNav';
 import DeleteModal from '../CreateEvent/DeleteModal';
 import ManageEventModal from './ManageEventModal';
+import { api } from '../../utils/api';
 
 const OrganizerHomePage = () => {
   const [activeTab, setActiveTab] = useState('upcoming');
@@ -14,12 +14,13 @@ const OrganizerHomePage = () => {
   const [selectedEvent, setSelectedEvent] = useState(null);
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (currentUser) {
-      axios.get(`http://localhost:3001/events?organizerId=${currentUser.id}`)
+      api.get(`/events?organizerId=${currentUser.id}`)
         .then(res => setMyEvents(Array.isArray(res.data) ? res.data : []))
         .catch(err => console.error("Failed to fetch events:", err))
         .finally(() => setLoading(false));
@@ -28,9 +29,19 @@ const OrganizerHomePage = () => {
 
   const { upcomingEvents, pastEvents } = useMemo(() => {
     const now = new Date();
-    const upcoming = myEvents.filter(event => new Date(`${event.startDate}T${event.startTime}:00`) >= now);
-    const past = myEvents.filter(event => new Date(`${event.startDate}T${event.startTime}:00`) < now);
-    return { upcomingEvents: upcoming, pastEvents: past };
+    // const upcoming = [];
+    // const past = [];
+
+    const upcoming = myEvents.filter(event => {
+      const eventDate = new Date(`${event.endDate}T${event.endTime}`);
+      return eventDate >= now && event.status !== 'CANCELLED';
+    });
+    const past = myEvents.filter(event => {
+      const eventDate = new Date(`${event.endDate}T${event.endTime}`);
+      return eventDate < now || event.status === 'CANCELLED';
+    });
+
+    return { upcomingEvents : upcoming, pastEvents : past };
   }, [myEvents]);
 
   const openManageModal = (event) => {
@@ -48,9 +59,14 @@ const OrganizerHomePage = () => {
     setIsDeleteModalOpen(true); 
   };
 
+  const handleCancelConfirm = () => {
+    setIsManageModalOpen(false);
+    setIsCancelConfirmOpen(true);
+  };
+
   const handleDelete = async () => {
     try {
-      await axios.delete(`http://localhost:3001/events/${selectedEvent.id}`);
+      await api.delete(`/events/${selectedEvent.id}`);
       setMyEvents(prev => prev.filter(event => event.id !== selectedEvent.id));
     } catch (error) {
       console.error("Failed to delete event:", error);
@@ -60,18 +76,17 @@ const OrganizerHomePage = () => {
     }
   };
 
-  const groupEventsByDate = (events) => {
-    const grouped = {};
-    events.forEach(event => {
-      const eventDate = new Date(event.startDate);
-      const dayKey = eventDate.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-      if (!grouped[dayKey]) grouped[dayKey] = [];
-      grouped[dayKey].push(event);
-    });
-    return grouped;
+  const handleCancel = async () => {
+    try {
+      await api.post(`/events/${selectedEvent.id}/cancel`);
+      setMyEvents(prev => prev.map(ev => ev.id === selectedEvent.id ? { ...ev, status: 'CANCELLED' } : ev));
+    } catch (e) {
+      console.error('Failed to cancel event', e);
+    } finally {
+      setIsCancelConfirmOpen(false);
+      setSelectedEvent(null);
+    }
   };
-
-
 
   return (
     <>
@@ -99,6 +114,7 @@ const OrganizerHomePage = () => {
         onClose={() => setIsManageModalOpen(false)}
         onEdit={handleEdit}
         onDelete={handleDeleteConfirm}
+        onCancel={handleCancelConfirm}
         event={selectedEvent}
       />
       <DeleteModal
@@ -107,6 +123,14 @@ const OrganizerHomePage = () => {
         onConfirm={handleDelete}
         title="Confirm Deletion"
         message="Are you sure? This action is permanent and cannot be undone."
+      />
+      <DeleteModal
+        open={isCancelConfirmOpen}
+        onClose={() => setIsCancelConfirmOpen(false)}
+        onConfirm={handleCancel}
+        title="Cancel Event"
+        message="Cancel this event? Attendees will no longer be able to register. (Data kept)."
+        confirmText="Confirm Cancel"
       />
       </>
   );

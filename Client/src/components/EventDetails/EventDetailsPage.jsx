@@ -1,19 +1,28 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import axios from 'axios'; 
+import { Link } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import { api } from '../../utils/api'; 
+import {useAuth} from '../../context/AuthContext'
 import NavBar from '../EventExplore/NavBar';
 import { getTicketStatus } from '../../utils/formatters';
+import placeholder from '../../assets/thumbnail.jpg';
+import AlreadyBookedModal from './AlreadyBookedModal';
+import axios from 'axios';
 
 const EventDetailPage = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const {currentUser} = useAuth();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [userHasBooked, setUserHasBooked] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/events/${id}`);
+        const response = await api.get(`/events/${id}`);
         setEvent(response.data);
       } catch (e) {
         setError(e.message);
@@ -23,6 +32,48 @@ const EventDetailPage = () => {
     };
     fetchEvent();
   }, [id]);
+
+  useEffect(() => {
+      if (event && currentUser?.id && id) {
+          const checkBookingStatus = async () => {
+            try {
+                // ✅ FIX: Updated URL structure
+                const res = await api.get(`/users/${currentUser.id}/tickets`, { 
+                    params: { 
+                        eventId: id,
+                        status: 'Confirmed'
+                    } 
+                });
+                setUserHasBooked(res.data.length > 0);
+            } catch (err) {
+                  console.error("Failed to check ticket status:", err);
+                  setUserHasBooked(false);
+              }
+          };
+          checkBookingStatus();
+      }
+  }, [event, currentUser, id]);
+
+  const handleBookClick = (e) => {
+    e.preventDefault();
+    if(userHasBooked)
+    {
+      setModalOpen(true);
+    }
+    else{
+      navigate('/payment', {state: {event}});
+    }
+  }
+
+  const handleViewTickets = () => {
+    setModalOpen(false);
+    navigate('/tickets');
+  }
+
+  const handleContinue = () => {
+    setModalOpen(false);
+    navigate('/payment', {state: {event}});
+  }
 
   const formatDate = (dateString) => {
     return new Date(dateString).toLocaleDateString('en-GB', {
@@ -34,7 +85,13 @@ const EventDetailPage = () => {
   if (loading) return <div className="bg-[#1f0736] h-screen text-white text-center p-10 pt-24">Loading Event Details...</div>;
   if (error) return <div className="bg-[#1f0736] h-screen text-red-500 text-center p-10 pt-24">Error: {error}</div>;
   if (!event) return null; 
-   const isVirtual = event.location.startsWith('http');
+  const isCancelled = event.status === 'CANCELLED';
+  const isVirtual = event.location.startsWith('http');
+  const imgSrc = (() => {
+    const s = String(event.imageData || '');
+    if (s.startsWith('data:') || s.startsWith('http')) return s;
+    return placeholder;
+  })();
   return (
     <div className="bg-[#1f0736] text-white min-h-screen sm:p-28 pt-28">
             <div className="absolute top-0 left-0 w-full z-20">
@@ -42,10 +99,10 @@ const EventDetailPage = () => {
       </div>
       <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-1">
-          <img src={event.imageData} alt={event.eventName} className="w-full h-auto object-cover rounded-lg shadow-lg" />
+          <img src={imgSrc} alt={event.eventName} className="w-full h-auto object-cover rounded-lg shadow-lg" />
         </div>
         <div className="md:col-span-2 space-y-6">
-          <h1 className="text-2xl md:text-3xl font-bold">{event.eventName}</h1>
+          <h1 className="text-2xl md:text-3xl font-bold flex items-center gap-3">{event.eventName} {isCancelled && <span className="text-sm px-2 py-1 bg-amber-500/20 text-amber-300 rounded">Cancelled</span>}</h1>
           <div className="bg-white/5 p-6 rounded-lg">
             <div className="grid grid-cols-2 gap-4">
               <div><p className="text-gray-400 text-sm">Start Date</p><p className="font-semibold text-base">{formatDate(event.startDate)}</p></div>
@@ -98,7 +155,9 @@ const EventDetailPage = () => {
              </div>
           </div>
           {
-            ticketStatus.isSoldOut ? (
+            isCancelled ? (
+              <div className="w-full bg-amber-600/20 border border-amber-500/40 text-amber-200 font-semibold py-3 px-4 rounded-lg text-center">This event has been cancelled.</div>
+            ) : ticketStatus.isSoldOut ? (
               <button disabled className="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg cursor-not-allowed">
                 Sold Out</button>
             ) : (
@@ -111,6 +170,12 @@ const EventDetailPage = () => {
           
         </div>
       </div>
+      <AlreadyBookedModal 
+        open={modalOpen} 
+        onViewTickets={handleViewTickets}
+        onContinue={handleContinue}
+        onClose={() => setModalOpen(false)}
+      />
     </div>
   );
 };

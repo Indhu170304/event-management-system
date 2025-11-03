@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 
-const FeedbackModal = ({ onClose, onSubmit }) => {
+const FeedbackModal = ({ event,onClose, onSubmit }) => {
   const [rating, setRating] = useState(0);
   const [comments, setComments] = useState('');
 
@@ -24,7 +24,7 @@ const FeedbackModal = ({ onClose, onSubmit }) => {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
-          <h2 className="text-3xl font-bold text-center mb-6">Give Feedback</h2>
+          <h2 className="text-3xl font-bold text-center mb-6">Give Feedback for {event.eventName}</h2>
           <form onSubmit={handleSubmit}>
             <div className="mb-6"><label className="block text-center text-white/80 mb-3">
             How was your experience?

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Routes, Route } from 'react-router-dom';
-import axios from 'axios';
 import EventDetailPage from './components/EventDetails/EventDetailsPage';
 import LandingPage from './components/LandingPage/LandingPage';
 import UserPage from './components/LandingPage/UserPage';
@@ -13,6 +12,8 @@ import ProfilePage from './components/ProfilePage/ProfilePage.jsx';
 import OrganizerHomePage from './components/OrganizerPage/OrganizerHomePage.jsx';
 import OrganizerEventAnalyticsPage from './components/OrganizerPage/OrganizerEventAnalyticsPage.jsx';
 import CreateEvent from './components/CreateEvent/CreateEvent.jsx';
+import OrganizerProfilePage from './components/OrganizerPage/OrganizerProfilePage.jsx';
+import { api } from './utils/api';
 
 function App() {
   const [events, setEvents] = useState([]);
@@ -22,7 +23,7 @@ function App() {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await axios.get('http://localhost:3001/events');
+        const response = await api.get('/events');
         
         
         const transformedData = response.data.map(event => ({
@@ -58,7 +59,7 @@ function App() {
       <Route path="/organizer-login" element={<AdminPage />} />
       <Route path="/organizer-register" element={<AdminPage />} />
       
-      <Route element={<ProtectedRoute allowedRoles={['user', 'organizer']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['USER', 'ORGANIZER']} />}>
         <Route path="/explore" element={<HomePage events={events} />} />
         <Route path="/event/:id" element={<EventDetailPage />} />
         <Route path="/payment" element={<PaymentPage />} />
@@ -66,12 +67,13 @@ function App() {
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
       
-      <Route element={<ProtectedRoute allowedRoles={['organizer']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['ORGANIZER']} />}>
         
         <Route path="/organizer" element={<OrganizerHomePage />} />
          <Route path="/organizer/event/:id/analytics" element={<OrganizerEventAnalyticsPage />} />
         <Route path="/create" element={<CreateEvent />} />
         <Route path="/organizer/event/:id/edit" element={<CreateEvent />} />
+        <Route path="/organizer/profile" element={<OrganizerProfilePage />} />
       </Route>
     </Routes>
     </div>

@@ -66,9 +66,9 @@ const UserPage = () => {
             setAuthMessage('');
             let result;
             if (isLogin) {
-                result = await login(values, 'user');
+                result = await login(values, 'USER');
             } else {
-                result = await register(values, 'user');
+                result = await register(values, 'USER');
                 if (result.success) {
                     resetForm();
                     setAuthMessage(result.message || 'Registration successful! Please log in.');
