@@ -55,7 +55,6 @@ public class EventService {
             existing.setImageData(incoming.getImageData());
 
             existing.setTicketsSold(incoming.getTicketsSold());
-            existing.setIsRegistered(incoming.getIsRegistered());
             existing.setUpdatedAt(Instant.now());
             Event saved = eventRepository.save(existing);
 
@@ -90,7 +89,6 @@ public class EventService {
             if (incoming.getOrganizer() != null) existing.setOrganizer(incoming.getOrganizer());
             if (incoming.getImageData() != null) { meaningfulChanged |= !incoming.getImageData().equals(existing.getImageData()); existing.setImageData(incoming.getImageData()); }
             if (incoming.getTicketsSold() != null) existing.setTicketsSold(incoming.getTicketsSold());
-            if (incoming.getIsRegistered() != null) existing.setIsRegistered(incoming.getIsRegistered());
             if (incoming.getCreatedAt() != null) existing.setCreatedAt(incoming.getCreatedAt());
             existing.setUpdatedAt(Instant.now());
             Event saved = eventRepository.save(existing);

@@ -31,7 +31,7 @@ public class Feedback {
     private Event event;
 
     @Column(nullable = false)
-    private int rating; // e.g., 1-5
+    private int rating; 
 
     @Column(length = 1000)
     private String comments;

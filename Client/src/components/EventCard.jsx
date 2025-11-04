@@ -7,7 +7,7 @@ import placeholder from '../assets/thumbnail.jpg';
 
 const EventCard = ({ event }) => {
 
-
+  const isVirtual = event.location.startsWith('http');
   const ticketStatus = getTicketStatus(event);
   const imgSrc = (() => {
     const s = String(event.imageData || '');
@@ -28,7 +28,16 @@ const EventCard = ({ event }) => {
           
           <div className="flex items-center text-white text-sm mb-1">
             <LocationOnOutlinedIcon fontSize="small" className="mr-2" />
-            <span>{event.location}</span>
+            {
+              isVirtual? (
+                <>
+                  <span>This is a virtual event.</span>
+                </>
+              ):(
+                  <span>{event.location}</span>
+              )
+            }
+            
           </div>
           
           <div className="flex justify-between items-center text-gray-200 text-sm mt-auto pt-4 border-t border-white/10">

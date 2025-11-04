@@ -17,11 +17,9 @@ public class Notification {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // The recipient user id (could be attendee or organizer)
     @Column(nullable = false)
     private String userId;
 
-    // Arbitrary type for client styling (e.g., INFO, SUCCESS, WARNING, ERROR, UPDATED, CANCELLED)
     private String type;
 
     @Column(nullable = false)
@@ -30,7 +28,6 @@ public class Notification {
     @Column(length = 2048)
     private String message;
 
-    // Optional deep link for the client to navigate
     private String link;
 
     @Column(name = "is_read", nullable = false)

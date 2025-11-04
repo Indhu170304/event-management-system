@@ -24,10 +24,10 @@ public class Ticket {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // Prevents serialization issues
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) 
     private Event event;
 
     private Instant bookingDate;
-    private String status; // e.g., "Confirmed", "Cancelled"
+    private String status; 
 
 }

@@ -118,9 +118,6 @@ const EventDetailPage = () => {
                {isVirtual ? (
                                 <>
                                     <p className="font-semibold text-sky-400 mb-2">This is a virtual event.</p>
-                                    <a href={event.location} target="_blank" rel="noopener noreferrer" className="inline-block bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm">
-                                        Join Event
-                                    </a>
                                 </>
                             ) : (
                                 <>

@@ -1,41 +1,37 @@
-02-11-2025 15:10:19 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 15492 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
-02-11-2025 15:10:19 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
-02-11-2025 15:10:24 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
-02-11-2025 15:10:27 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
-02-11-2025 15:10:27 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
-02-11-2025 15:10:27 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 8 ms
-02-11-2025 15:10:27 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 8.779 seconds (process running for 11.122)
-02-11-2025 15:10:28 INFO  [main] c.s.w.controller.TicketController a329d5b0  - Create ticket(s) userId=1 eventId=50 quantity=2
-02-11-2025 15:10:28 INFO  [main] c.s.w.filter.RequestLoggingFilter a329d5b0  - POST /users/1/tickets status=201 duration=505ms
-02-11-2025 15:11:29 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 32612 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
-02-11-2025 15:11:29 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
-02-11-2025 15:11:34 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
-02-11-2025 15:11:35 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
-02-11-2025 15:11:35 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
-02-11-2025 15:11:35 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 0 ms
-02-11-2025 15:11:35 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 6.728 seconds (process running for 8.561)
-02-11-2025 15:11:35 INFO  [main] c.s.w.controller.TicketController 8e7f78c3  - Create ticket(s) userId=1 eventId=50 quantity=2
-02-11-2025 15:11:35 INFO  [main] c.s.w.filter.RequestLoggingFilter 8e7f78c3  - POST /users/1/tickets status=201 duration=404ms
-02-11-2025 15:12:40 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 1476 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
-02-11-2025 15:12:40 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
-02-11-2025 15:12:45 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
-02-11-2025 15:12:46 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
-02-11-2025 15:12:46 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
-02-11-2025 15:12:46 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 0 ms
-02-11-2025 15:12:46 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 6.44 seconds (process running for 9.057)
-02-11-2025 15:12:46 INFO  [main] c.s.w.controller.TicketController f9b8127c  - Create ticket(s) userId=1 eventId=50 quantity=2
-02-11-2025 15:12:46 INFO  [main] c.s.w.filter.RequestLoggingFilter f9b8127c  - POST /users/1/tickets status=201 duration=398ms
-02-11-2025 15:13:13 INFO  [main] c.s.w.c.TicketControllerTest   - Starting TicketControllerTest using Java 21 with PID 27340 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
-02-11-2025 15:13:13 INFO  [main] c.s.w.c.TicketControllerTest   - No active profile set, falling back to 1 default profile: "default"
-02-11-2025 15:13:17 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name com.server.wehopp.service.JpaUserDetailService#0
-02-11-2025 15:13:18 INFO  [main] o.s.b.t.m.w.SpringBootMockServletContext   - Initializing Spring TestDispatcherServlet ''
-02-11-2025 15:13:18 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Initializing Servlet ''
-02-11-2025 15:13:18 INFO  [main] o.s.t.w.s.TestDispatcherServlet   - Completed initialization in 11 ms
-02-11-2025 15:13:18 INFO  [main] c.s.w.c.TicketControllerTest   - Started TicketControllerTest in 6.349 seconds (process running for 8.153)
-02-11-2025 15:13:19 INFO  [main] c.s.w.controller.TicketController a3bcec17  - Create ticket(s) userId=1 eventId=50 quantity=2
-02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter a3bcec17  - POST /users/1/tickets status=201 duration=236ms
-02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter 2f1236f3  - GET /users/1/tickets status=200 duration=31ms
-02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter a5d8db0c  - POST /users/1/tickets status=403 duration=11ms
-02-11-2025 15:13:19 WARN  [main] c.s.w.controller.TicketController 6295e2db  - Cancel ticket ticketId=100 userId=1
-02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter 6295e2db  - PATCH /users/1/tickets/100/cancel status=200 duration=7ms
-02-11-2025 15:13:19 INFO  [main] c.s.w.filter.RequestLoggingFilter c63a7a78  - GET /users/1/tickets status=200 duration=6ms
+03-11-2025 14:52:04 INFO  [main] c.s.wehopp.WehoppApplicationTests   - Starting WehoppApplicationTests using Java 21 with PID 22156 (started by 2441240 in C:\Users\2441240\Project\WeHopp\Server)
+03-11-2025 14:52:04 INFO  [main] c.s.wehopp.WehoppApplicationTests   - No active profile set, falling back to 1 default profile: "default"
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate   - Multiple Spring Data modules found, entering strict repository configuration mode
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate   - Bootstrapping Spring Data JDBC repositories in DEFAULT mode.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport   - Spring Data JDBC - Could not safely identify store assignment for repository candidate interface com.server.wehopp.repository.EventRepository; If you want this repository to be a JDBC repository, consider annotating your entities with one of these annotations: org.springframework.data.relational.core.mapping.Table.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport   - Spring Data JDBC - Could not safely identify store assignment for repository candidate interface com.server.wehopp.repository.FeedbackRepository; If you want this repository to be a JDBC repository, consider annotating your entities with one of these annotations: org.springframework.data.relational.core.mapping.Table.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport   - Spring Data JDBC - Could not safely identify store assignment for repository candidate interface com.server.wehopp.repository.NotificationRepository; If you want this repository to be a JDBC repository, consider annotating your entities with one of these annotations: org.springframework.data.relational.core.mapping.Table.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport   - Spring Data JDBC - Could not safely identify store assignment for repository candidate interface com.server.wehopp.repository.PaymentMethodRepository; If you want this repository to be a JDBC repository, consider annotating your entities with one of these annotations: org.springframework.data.relational.core.mapping.Table.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport   - Spring Data JDBC - Could not safely identify store assignment for repository candidate interface com.server.wehopp.repository.TicketRepository; If you want this repository to be a JDBC repository, consider annotating your entities with one of these annotations: org.springframework.data.relational.core.mapping.Table.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationExtensionSupport   - Spring Data JDBC - Could not safely identify store assignment for repository candidate interface com.server.wehopp.repository.UserRepository; If you want this repository to be a JDBC repository, consider annotating your entities with one of these annotations: org.springframework.data.relational.core.mapping.Table.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate   - Finished Spring Data repository scanning in 105 ms. Found 0 JDBC repository interfaces.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate   - Multiple Spring Data modules found, entering strict repository configuration mode
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate   - Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+03-11-2025 14:52:07 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate   - Finished Spring Data repository scanning in 100 ms. Found 6 JPA repository interfaces.
+03-11-2025 14:52:08 INFO  [main] o.h.jpa.internal.util.LogHelper   - HHH000204: Processing PersistenceUnitInfo [name: default]
+03-11-2025 14:52:09 INFO  [main] org.hibernate.Version   - HHH000412: Hibernate ORM core version 6.6.33.Final
+03-11-2025 14:52:09 INFO  [main] o.h.c.i.RegionFactoryInitiator   - HHH000026: Second-level cache disabled
+03-11-2025 14:52:10 INFO  [main] o.s.o.j.p.SpringPersistenceUnitInfo   - No LoadTimeWeaver setup: ignoring JPA class transformer
+03-11-2025 14:52:10 INFO  [main] com.zaxxer.hikari.HikariDataSource   - HikariPool-1 - Starting...
+03-11-2025 14:52:10 INFO  [main] com.zaxxer.hikari.pool.HikariPool   - HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@113d0f75
+03-11-2025 14:52:10 INFO  [main] com.zaxxer.hikari.HikariDataSource   - HikariPool-1 - Start completed.
+03-11-2025 14:52:10 INFO  [main] o.hibernate.orm.connections.pooling   - HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 8.0.42
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+03-11-2025 14:52:13 INFO  [main] o.h.e.t.j.p.i.JtaPlatformInitiator   - HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+03-11-2025 14:52:13 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean   - Initialized JPA EntityManagerFactory for persistence unit 'default'
+03-11-2025 14:52:15 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer   - Global AuthenticationManager configured with UserDetailsService bean with name jpaUserDetailService
+03-11-2025 14:52:15 WARN  [main] o.s.b.a.o.j.JpaBaseConfiguration$JpaWebConfiguration   - spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+03-11-2025 14:52:18 INFO  [main] c.s.wehopp.WehoppApplicationTests   - Started WehoppApplicationTests in 14.802 seconds (process running for 17.167)
+03-11-2025 14:52:19 INFO  [SpringApplicationShutdownHook] o.s.o.j.LocalContainerEntityManagerFactoryBean   - Closing JPA EntityManagerFactory for persistence unit 'default'
+03-11-2025 14:52:19 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource   - HikariPool-1 - Shutdown initiated...
+03-11-2025 14:52:19 INFO  [SpringApplicationShutdownHook] com.zaxxer.hikari.HikariDataSource   - HikariPool-1 - Shutdown completed.
