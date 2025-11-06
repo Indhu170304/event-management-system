@@ -1,9 +1,10 @@
+// eslint-disable-next-line no-unused-vars
 import { motion } from 'framer-motion';
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import ConfirmationNumberOutlinedIcon from '@mui/icons-material/ConfirmationNumberOutlined';
 import { Link } from 'react-router-dom'; 
-import { getTicketStatus } from '../utils/formatters';
-import placeholder from '../assets/thumbnail.jpg';
+import { getTicketStatus } from '../../utils/formatters';
+import placeholder from '../../assets/thumbnail.jpg';
 
 const EventCard = ({ event }) => {
 

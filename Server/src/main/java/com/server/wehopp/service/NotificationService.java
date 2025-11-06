@@ -108,11 +108,11 @@ public class NotificationService {
     }
 
     public Notification eventUpdated(String userId, String eventId, String eventName) {
-        return create(userId, "EVENT_UPDATED", eventName, "Event details were updated.", "/event/" + eventId, eventId);
+        return create(userId, "EVENT_UPDATED", eventName, "Event details were updated. Please check the latest information.", "/event/" + eventId, eventId);
     }
 
     public Notification eventCancelled(String userId, String eventId, String eventName) {
-        return create(userId, "EVENT_CANCELLED", eventName, "This event has been cancelled.", "/event/" + eventId, eventId);
+        return create(userId, "EVENT_CANCELLED", eventName, "This event has been cancelled. If you paid for this event, we will refund your money within 3-5 business days.", "/event/" + eventId, eventId);
     }
 
     public Notification startingSoon24h(String userId, String eventId, String eventName) {

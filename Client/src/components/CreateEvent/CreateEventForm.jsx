@@ -1,12 +1,12 @@
-import React from 'react';
 import ImageUpload from './ImageUpload';
 import { Field, Row, Section, inputBase, selectBase } from './FormParts';
 import { Square, TicketIcon, UsersIcon, MapPin, Video } from 'lucide-react';
-import { CATEGORIES, TICKET_OPTS, CAPACITY_OPTS } from './constants';
+import { CATEGORIES, TICKET_OPTS, CAPACITY_OPTS } from './CreateEvent.utils';
 
 const ICONS = { Ticket: TicketIcon, Category: Square, Capacity: UsersIcon };
 
 export default function CreateEventForm({ f, setF, errors, uiDisabled, on, fetching, onSubmit, editing }) {
+  const hasErrors = !!errors && Object.keys(errors).length > 0;
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
       <div className="md:col-span-1 w-full md:sticky md:top-24 max-w-md">
@@ -87,6 +87,7 @@ export default function CreateEventForm({ f, setF, errors, uiDisabled, on, fetch
                 </div>
               )}
             </Row>
+            {errors?.ticketPrice && <p className="mt-1 text-xs text-red-400">{errors.ticketPrice}</p>}
 
             <Row icon={<ICONS.Capacity className="h-5 w-5" />} label="Capacity">
               <select value={f.capacityType} onChange={on('capacityType')} className={selectBase} disabled={uiDisabled}>
@@ -100,6 +101,7 @@ export default function CreateEventForm({ f, setF, errors, uiDisabled, on, fetch
                 <input id="capacityValue" type="number" min="1" step="1" value={f.capacityValue} onChange={on('capacityValue')} placeholder="e.g., 100" className={`${inputBase} w-32 ${errors?.capacityValue ? 'border-red-500 focus:ring-red-500' : ''}`} disabled={uiDisabled} />
               )}
             </Row>
+            {errors?.capacityValue && <p className="mt-1 text-xs text-red-400">{errors.capacityValue}</p>}
 
             <Row icon={<ICONS.Category className="h-5 w-5" />} label="Category">
               <select id="category" value={f.category} onChange={on('category')} className={`${selectBase} ml-auto ${errors?.category ? 'border-red-500 focus:ring-red-500' : ''}`} disabled={uiDisabled}>
@@ -113,7 +115,14 @@ export default function CreateEventForm({ f, setF, errors, uiDisabled, on, fetch
                 ))}
               </select>
             </Row>
+            {errors?.category && <p className="mt-1 text-xs text-red-400">{errors.category}</p>}
           </Section>
+
+          {hasErrors && (
+            <div role="alert" className="rounded-lg border border-red-400/40 bg-red-500/10 text-red-200 px-3 py-2 text-xs text-center">
+              Please enter valid inputs and submit again.
+            </div>
+          )}
 
           <button disabled={uiDisabled} onClick={onSubmit} className={`w-full ${uiDisabled ? 'opacity-60 cursor-not-allowed' : ''} bg-accent text-white font-semibold py-2.5 rounded-lg hover:bg-[#900433] transition-colors focus:outline-none focus:ring-2 focus:ring-accent/60 focus:ring-offset-2 focus:ring-offset-[#26004d]`}>
             {editing ? 'Update Event' : 'Create Event'}

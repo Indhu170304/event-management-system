@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.server.wehopp.entity.Event;
 import com.server.wehopp.repository.EventRepository;
@@ -80,7 +81,10 @@ public class EventService {
             if (incoming.getLocation() != null) { meaningfulChanged |= !incoming.getLocation().equals(existing.getLocation()); existing.setLocation(incoming.getLocation()); }
             if (incoming.getCategory() != null) { meaningfulChanged |= !incoming.getCategory().equals(existing.getCategory()); existing.setCategory(incoming.getCategory()); }
             if (incoming.getLocationType() != null) { meaningfulChanged |= !incoming.getLocationType().equals(existing.getLocationType()); existing.setLocationType(incoming.getLocationType()); }
-            if (incoming.getTicketPrice() != null) { meaningfulChanged |= !incoming.getTicketPrice().equals(existing.getTicketPrice()); existing.setTicketPrice(incoming.getTicketPrice()); }
+            if (incoming.getTicketPrice() > 0) {
+                meaningfulChanged |= (incoming.getTicketPrice() != existing.getTicketPrice());
+                existing.setTicketPrice(incoming.getTicketPrice());
+            }
             if (incoming.getCapacityValue() > 0) {
                 meaningfulChanged |= (incoming.getCapacityValue() != existing.getCapacityValue());
                 existing.setCapacityValue(incoming.getCapacityValue());
@@ -123,9 +127,14 @@ public class EventService {
         return eventRepository.findAllById(ids);
     }
 
+    @Transactional
     public void delete(Long id) {
         logger.warn("Event delete id={}", id);
+        if (!eventRepository.existsById(id)) {
+            throw new RuntimeException("Event not found");
+        }
         eventRepository.deleteById(id);
+        logger.info("Event deleted id={}", id);
     }
 
     public Event cancel(Long id) {

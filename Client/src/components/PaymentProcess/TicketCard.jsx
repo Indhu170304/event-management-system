@@ -1,4 +1,3 @@
-import React from 'react';
 import { formatDate } from '../../utils/formatters';
  
 const TicketCard = ({ ticket, onClick, isPast = false, isCancelled= false }) => {

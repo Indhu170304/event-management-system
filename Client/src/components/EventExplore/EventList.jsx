@@ -1,8 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import { groupEventsByDate } from '../../utils/formatters';
-import EventCard from '../EventCard';
-import FilterDropdown from './FilterDropDown';
+import EventCard from '../EventDetails/EventCard';
+import FilterDropdown from './FilterDropdown';
 import { Filter, Search } from 'lucide-react';
 
 
@@ -14,24 +13,28 @@ const EventList = ({ events }) => {
     dateRange: 'Any Date',
     priceRange: 'Any Price',
   });
+  const [tempFilters, setTempFilters] = useState(filters); // draft filters while dropdown is open
 
   const handleFilterChange = (filterName, value) => {
-    setFilters(prev => ({ ...prev, [filterName]: value }));
+    setTempFilters(prev => ({ ...prev, [filterName]: value }));
   };
 
   const handleClearFilters = () => {
-    setFilters({ category: 'All', dateRange: 'Any Date', priceRange: 'Any Price' });
-    setIsFilterOpen(false); 
+    // Reset only the draft filters, keep dropdown open
+    setTempFilters({ category: 'All', dateRange: 'Any Date', priceRange: 'Any Price' });
+  };
+
+  const handleApply = () => {
+    // Commit draft filters and close dropdown
+    setFilters(tempFilters);
+    setIsFilterOpen(false);
   };
 
   const filteredAndGroupedEvents = useMemo(() => {
     const now = new Date();
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    
-
     const filtered = events.filter(event => {
-      
       const eventDates = new Date(`${event.endDate}T${event.endTime}`);
       const isCurrentOrFuture = eventDates >= now;
       if (!isCurrentOrFuture) return false;
@@ -92,7 +95,7 @@ const EventList = ({ events }) => {
 
           <div className="relative">
             <button
-              onClick={() => setIsFilterOpen(prev => !prev)}
+              onClick={() => setIsFilterOpen(prev => { if (!prev) setTempFilters(filters); return !prev; })}
               className="flex items-center gap-2 bg-white/10 border border-white/20 rounded-full py-2 px-4 text-white hover:bg-white/20"
             >
               <Filter size={16} />
@@ -100,9 +103,9 @@ const EventList = ({ events }) => {
             </button>
             {isFilterOpen && (
               <FilterDropdown 
-                filters={filters}
+                filters={tempFilters}
                 onFilterChange={handleFilterChange}
-                onApply={() => setIsFilterOpen(false)}
+                onApply={handleApply}
                 onClear={handleClearFilters}
                 onClose={() => setIsFilterOpen(false)}
               />

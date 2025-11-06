@@ -72,6 +72,9 @@ const OrgNav = () => {
               <img src={iconImg} alt="Logo icon" className="h-6 w-6" />
               <span className="hidden sm:block text-sm font-semibold text-white">WeHopp</span>
             </Link>
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+              <Link to='/organizer' className="text-white/80 hover:text-white transition-colors">Events</Link>
+            </nav>
           </div>
           <div className="flex items-center gap-4">
             <Link to="/create" className="hidden sm:inline-flex items-center rounded-xl px-3 py-1.5 text-sm font-semibold text-white bg-accent hover:bg-[#900433] ring-1 ring-accent/40">Create Event</Link>

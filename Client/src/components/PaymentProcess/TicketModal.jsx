@@ -1,6 +1,4 @@
-import React from 'react';
- 
-const TicketModal = ({ ticket, event, onClose, onInitialCancel, isPast }) => {
+ const TicketModal = ({ ticket, event, onClose, onInitialCancel, isPast }) => {
   const isCancelled = event?.status === 'CANCELLED';
   const isVirtual = event.location.startsWith('http');
  
@@ -30,17 +28,14 @@ const TicketModal = ({ ticket, event, onClose, onInitialCancel, isPast }) => {
         </div>)}
         <p className="text-ink font-medium text-lg mb-4">ID: {ticket.id}</p>
         <p className="text-ink font-bold text-3xl">{event.ticketPrice > 0 ? `₹${event.ticketPrice}` : 'Free'}</p>
-        {!isPast && 
-          (
+        {!isPast && !isCancelled && (
             <button
               onClick={() => onInitialCancel(ticket)}
               className="mt-4 w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition"
             >
               Cancel Ticket
             </button>
-          )
-          
-        }
+          )}
         {isCancelled && (
           <div className="mt-6 w-full rounded-lg border border-amber-400/50 bg-amber-100 text-amber-800 text-sm font-semibold py-2 px-3">
             This event has been cancelled.

@@ -1,5 +1,5 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import axios from 'axios';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useContext, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {api} from '../utils/api'
 
@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
         try {
             const user = sessionStorage.getItem('wehopp_user');
             return user ? JSON.parse(user) : null;
-        } catch (error) {
+        } catch {
             return null;
         }
     });
@@ -40,13 +40,14 @@ export const AuthProvider = ({ children }) => {
             const response = await api.post(`/auth/login`, {
                 email: values.email,
                 password: values.password,
+                role: role?.toUpperCase?.()
             });
 
             const {jwt, user} = response.data;
             setToken(jwt);
             setCurrentUser(user);
 
-            if (user.role === 'ORGANIZER' && role === 'ORGANIZER') {
+            if (user.role === 'ORGANIZER') {
                 navigate('/organizer'); 
             } else {
                 navigate('/explore');
@@ -54,8 +55,15 @@ export const AuthProvider = ({ children }) => {
             
             return { success: true };
         } catch (error) {
-            
-            const message = error.response?.data || 'Login failed. Please try again.';
+            const raw = error.response?.data;
+            let message = typeof raw === 'string' ? raw : 'Login failed. Please try again.';
+            // Provide portal-specific friendly message on role mismatch
+            if (typeof message === 'string' && message.toLowerCase().includes('invalid role')) {
+                const expected = (role || '').toString().toUpperCase();
+                message = expected === 'ORGANIZER'
+                    ? 'This account is not an organizer. Please sign in through the user portal.'
+                    : 'This account is an organizer. Please sign in through the organizer portal.';
+            }
             console.error("Login failed:", message);
             return { success: false, message };
         }

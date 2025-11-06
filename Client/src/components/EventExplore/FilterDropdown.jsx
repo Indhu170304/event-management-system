@@ -29,7 +29,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
       </div>
 
       <div className="space-y-4">
-       
+        
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-2">Category</label>
           <select 
@@ -41,7 +41,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
           </select>
         </div>
 
-    
+        
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-2">Date</label>
           <select 
@@ -53,7 +53,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
           </select>
         </div>
 
-    
+        
         <div>
           <label className="text-sm font-semibold text-gray-300 block mb-2">Price</label>
           <select 
@@ -66,7 +66,7 @@ const FilterDropdown = ({ filters, onFilterChange, onApply, onClear, onClose }) 
         </div>
       </div>
 
- 
+      
       <div className="flex gap-4 mt-6">
         <button onClick={onClear} className="w-1/2 py-2 bg-white/20 text-white font-bold rounded-lg text-sm hover:bg-white/30 transition-colors">
           Clear

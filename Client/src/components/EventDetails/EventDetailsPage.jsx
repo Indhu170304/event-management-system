@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../utils/api'; 
 import {useAuth} from '../../context/AuthContext'
@@ -7,7 +6,6 @@ import NavBar from '../EventExplore/NavBar';
 import { getTicketStatus } from '../../utils/formatters';
 import placeholder from '../../assets/thumbnail.jpg';
 import AlreadyBookedModal from './AlreadyBookedModal';
-import axios from 'axios';
 
 const EventDetailPage = () => {
   const { id } = useParams();
@@ -158,10 +156,9 @@ const EventDetailPage = () => {
               <button disabled className="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg cursor-not-allowed">
                 Sold Out</button>
             ) : (
-              <Link to="/payment" state={{ event }} className='flex'>
-                <button className="w-full bg-secondary-accent hover:bg-white/20 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                Book Tickets</button>
-              </Link>
+              <button onClick={handleBookClick} className="w-full bg-secondary-accent hover:bg-white/20 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                Book Tickets
+              </button>
             )
           }
           

@@ -1,16 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import TicketSummary from '../PaymentProcess/TicketSummary';
 import NavBar from '../EventExplore/NavBar';
 import {api} from '../../utils/api'
-
 import upiImg from '../../assets/upi.png';
 import cardImg from '../../assets/card.png';
 import { TicketQuantityModal } from './TicketQuantityModal';
 
-const PaymentFlowModal = ({ initialStep, event, onClose, onCancel, onPaymentSuccess, customUpiId }) => {
+const PaymentFlowModal = ({ initialStep, onClose, onCancel, onPaymentSuccess, customUpiId }) => {
   const [step, setStep] = useState(initialStep);
 
   useEffect(() => {
@@ -68,6 +66,8 @@ const PaymentPage = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const event = state?.event;
+  const isFree = Number(event?.ticketPrice || 0) <= 0;
+  const isVirtual = typeof event?.location === 'string' && event.location.startsWith('http');
 
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [selectedMethod, setSelectedMethod] = useState('');
@@ -78,6 +78,8 @@ const PaymentPage = () => {
 
   const [isQuantityModalOpen, setIsQuantityModalOpen] = useState(false);
   const [ticketQuantity, setTicketQuantity] = useState(1);
+  // New: store CVV per card id
+  const [cvvs, setCvvs] = useState({});
 
   useEffect(() => {
     if (currentUser) {
@@ -129,8 +131,24 @@ const handlePaymentSuccess = async () => {
 
 
   const proceedToPayment = () => {
+    // Short-circuit payment for free events
+    if (isFree) {
+      setModalContent('confirmed');
+      setIsModalOpen(true);
+      // Fire booking immediately
+      handlePaymentSuccess();
+      return;
+    }
+    // Require CVV when a saved card is selected
+    if (selectedMethod && selectedMethod !== 'any-upi') {
+      const cvv = cvvs[selectedMethod] || '';
+      if (!/^\d{3}$/.test(cvv)) {
+        alert('Please enter a valid 3-digit CVV for the selected card.');
+        return;
+      }
+    }
     if (selectedMethod === 'any-upi') {
-      if (!customUpiId || !/^\w[\w.\-]{1,}@\w{2,}$/.test(customUpiId)) {
+      if (!customUpiId || !/^\w[\w.-]{1,}@\w{2,}$/.test(customUpiId)) {
         alert('Please enter a valid UPI ID (e.g., yourname@bank).');
         return;
       }
@@ -142,12 +160,24 @@ const handlePaymentSuccess = async () => {
   };
 
   const handleContinue = () => {
+    if (isVirtual) {
+      // For virtual events, no quantity selection needed; default to 1
+      proceedToPayment();
+      return;
+    }
     setIsQuantityModalOpen(true);
   };
 
-  const handleQuantityConfirm = () => {
-    setIsQuantityModalOpen(false); 
-    proceedToPayment(); 
+  const handleQuantityConfirm = async () => {
+    setIsQuantityModalOpen(false);
+    if (isFree) {
+      // Directly confirm booking for free events
+      setModalContent('confirmed');
+      setIsModalOpen(true);
+      await handlePaymentSuccess();
+      return;
+    }
+    proceedToPayment();
   };
 
   const handleModalCloseAndNavigate = () => {
@@ -167,9 +197,11 @@ const handlePaymentSuccess = async () => {
         <div className="flex flex-col md:flex-row gap-8 lg:gap-12 items-start">
           <div className="w-full md:w-3/5 space-y-8">
             <div className="bg-white/5 rounded-xl p-4 sm:p-6 space-y-4 border border-white/10 shadow-sm">
-              <h1 className="text-3xl font-bold text-white mb-6">Confirm your payment</h1>
-              <h3 className="text-lg font-bold text-white mb-4">Select a Payment Method</h3>
+              <h1 className="text-3xl font-bold text-white mb-6">{isFree ? 'Confirm your booking' : 'Confirm your payment'}</h1>
+              {!isFree && <h3 className="text-lg font-bold text-white mb-4">Select a Payment Method</h3>}
+              {isFree && <p className="text-sm text-white/70">This event is free. No payment required.</p>}
               
+              {!isFree && (
               <div className="space-y-4">
                 {savedCards.map(card => (
                   <label key={card.id} className="flex items-center gap-4 cursor-pointer w-full p-4 rounded-xl bg-black/30 border border-white/20 has-[:checked]:border-sky-500">
@@ -178,6 +210,21 @@ const handlePaymentSuccess = async () => {
                       <span className="block text-white font-semibold">{card.brand} •••• {card.account.slice(-4)}</span>
                       <span className="block text-xs text-gray-400">Exp: {card.expiry}</span>
                     </div>
+                    {selectedMethod === card.id && (
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        autoComplete="cc-csc"
+                        placeholder="CVV"
+                        value={cvvs[card.id] || ''}
+                        onChange={(e) => {
+                          const onlyDigits = e.target.value.replace(/\D/g, '').slice(0, 3);
+                          setCvvs(prev => ({ ...prev, [card.id]: onlyDigits }));
+                        }}
+                        className="w-20 text-center bg-white/10 border border-white/20 rounded-lg text-white px-2 py-2 tracking-widest"
+                        aria-label={`CVV for card ending ${card.account.slice(-4)}`}
+                      />
+                    )}
                     <input type="radio" name="paymentMethod" value={card.id} checked={selectedMethod === card.id} onChange={() => setSelectedMethod(card.id)} className="h-5 w-5 text-sky-500"/>
                   </label>
                 ))}
@@ -199,11 +246,12 @@ const handlePaymentSuccess = async () => {
                   )}
                 </label>
               </div>
+              )}
 
             </div>
             <div>
               <button onClick={handleContinue} className="w-full bg-accent text-white font-bold py-3 rounded-lg text-lg hover:bg-[#900433] transition">
-                Continue
+                {isFree ? 'Continue' : 'Continue'}
               </button>
             </div>
           </div>
@@ -213,14 +261,17 @@ const handlePaymentSuccess = async () => {
             </div>
           </div>
         </div>
-        <TicketQuantityModal
-          isOpen={isQuantityModalOpen}
-          onClose={() => setIsQuantityModalOpen(false)}
-          onConfirm={handleQuantityConfirm}
-          quantity={ticketQuantity}
-          setQuantity={setTicketQuantity}
-          maxTickets={10} 
-        />
+        {/* Render quantity modal only for in-person events */}
+        {!isVirtual && (
+          <TicketQuantityModal
+            isOpen={isQuantityModalOpen}
+            onClose={() => setIsQuantityModalOpen(false)}
+            onConfirm={handleQuantityConfirm}
+            quantity={ticketQuantity}
+            setQuantity={setTicketQuantity}
+            maxTickets={10}
+          />
+        )}
         {isModalOpen && <PaymentFlowModal
           initialStep={modalContent}
           event={event}

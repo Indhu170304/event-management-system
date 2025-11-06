@@ -70,18 +70,36 @@ const NotificationPopup = ({ notifications = [], onClose, onItemClick, onMarkAll
       </div>
       <div className="p-2 max-h-80 overflow-y-auto">
         {notifications.length > 0 ? (
-          notifications.map((n) => (
-            <div
-              key={n.id}
-              onClick={() => onItemClick?.(n)}
-              className={`block p-3 rounded-lg hover:bg-white/10 cursor-pointer ${n.read ? 'opacity-70' : ''}`}
-            >
-              <>
-                <p className="font-semibold text-sm">{n.title}</p>
-                <p className={`text-xs mt-1 border rounded px-2 py-1 inline-block ${typeStyles[n.type] || 'text-gray-300 border-white/20'}`}>{n.message}</p>
-              </>
-            </div>
-          ))
+          notifications.map((n) => {
+            const isFeedback = n.type === 'FEEDBACK_REMINDER';
+            const to = isFeedback ? undefined : resolveLink(n);
+            const itemClasses = `block p-3 rounded-lg hover:bg-white/10 cursor-pointer ${n.read ? 'opacity-70' : ''}`;
+            return (
+              isFeedback ? (
+                <div
+                  key={n.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onItemClick?.(n)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') onItemClick?.(n); }}
+                  className={itemClasses}
+                >
+                  <p className="font-semibold text-sm">{n.title}</p>
+                  <p className={`text-xs mt-1 border rounded px-2 py-1 inline-block ${typeStyles[n.type] || 'text-gray-300 border-white/20'}`}>{n.message}</p>
+                </div>
+              ) : (
+                <Link
+                  key={n.id}
+                  to={to}
+                  onClick={() => onItemClick?.(n)}
+                  className={itemClasses}
+                >
+                  <p className="font-semibold text-sm">{n.title}</p>
+                  <p className={`text-xs mt-1 border rounded px-2 py-1 inline-block ${typeStyles[n.type] || 'text-gray-300 border-white/20'}`}>{n.message}</p>
+                </Link>
+              )
+            );
+          })
         ) : (
           <div className="p-4 text-center">
             <p className="text-sm text-gray-400">No new notifications.</p>

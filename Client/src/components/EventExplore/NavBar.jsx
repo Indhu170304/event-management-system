@@ -1,11 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Bell, Box } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import NotificationPopup from './Notification';
 import Avatar from '../ProfilePage/Avatar';
 import { api } from '../../utils/api';
-import FeedbackModal from '../ProfilePage/FeedbackModal';
+import FeedbackModal from '../ProfilePage/modals/FeedbackModal';
+import iconImg from '../../assets/icon.png';
 
 
 const NavBar = () => {
@@ -133,11 +134,9 @@ const NavBar = () => {
     <header className="fixed top-0 left-0 right-0 z-30 px-4 sm:px-6 lg:px-8 pt-4">
       <div className="max-w-6xl mx-auto">
         <div className="relative h-14 flex items-center justify-between px-4 sm:px-6 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-sm">
-          <div className="flex items-center gap-6">
-            <Link to="/explore" className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-xl bg-white/10 ring-1 ring-white/10 flex items-center justify-center">
-                <Box className="h-5 w-5 text-white" />
-              </div>
+          <div className="flex items-center gap-3">
+            <Link to="/explore" className="flex items-center gap-1">
+              <img src={iconImg} alt="Logo icon" className="h-6 w-6" />
               <span className="hidden sm:block text-sm font-semibold text-white">WeHopp</span>
             </Link>
             <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
@@ -145,7 +144,7 @@ const NavBar = () => {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <Link to="/tickets" className="hidden sm:inline-flex items-center rounded-xl px-3 py-1.5 text-sm font-semibold text-white bg-accent hover:bg-[#900433] ring-1 ring-accent/40 transition-colors">
               My Tickets
             </Link>
