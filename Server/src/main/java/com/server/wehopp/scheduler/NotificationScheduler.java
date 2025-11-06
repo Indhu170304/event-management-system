@@ -55,8 +55,8 @@ public class NotificationScheduler {
         return diff.compareTo(window) <= 0 && now.isBefore(target);
     }
 
-    // Run every 1 minutes (configurable); fire only at T-24h and T-1h windows
-    @Scheduled(fixedDelayString = "${notifications.scheduler.fixedDelay:60000}")
+    // Run every 15 minutes (configurable); fire only at T-24h and T-1h windows
+    @Scheduled(fixedDelayString = "${notifications.scheduler.fixedDelay:900000}")
     public void sendTimeBasedNotifications() {
         Instant now = Instant.now();
 
