@@ -115,6 +115,10 @@ public class NotificationService {
         return create(userId, "EVENT_CANCELLED", eventName, "This event has been cancelled. If you paid for this event, we will refund your money within 3-5 business days.", "/event/" + eventId, eventId);
     }
 
+    public Notification ticketCancelled(String userId, String eventId, String eventName) {
+        return create(userId, "TICKET_CANCELLED", eventName, "Your ticket has been cancelled. If you paid for this event, we will refund your money within 3-5 business days.", "/event/" + eventId, eventId);
+    }
+
     public Notification startingSoon24h(String userId, String eventId, String eventName) {
         return create(userId, "REMINDER_T24H", eventName, "Event starts in 24 hours.", "/event/" + eventId, eventId);
     }

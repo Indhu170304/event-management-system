@@ -24,6 +24,7 @@ public class TicketService {
     @Autowired private TicketRepository ticketRepository;
     @Autowired private UserRepository userRepository;
     @Autowired private EventRepository eventRepository;
+    @Autowired private NotificationService notificationService;
 
     private static final Logger logger = LoggerFactory.getLogger(TicketService.class);
 
@@ -40,6 +41,21 @@ public class TicketService {
             throw new IllegalStateException("Cannot book ticket for a cancelled event.");
         }
 
+        // NEW: Capacity enforcement for limited-capacity events
+        int capacity = event.getCapacityValue(); // 0 or less means unlimited in our model
+        Integer sold = event.getTicketsSold() == null ? 0 : event.getTicketsSold();
+        if (capacity > 0) {
+            int remaining = Math.max(0, capacity - sold);
+            if (remaining <= 0) {
+                logger.warn("Attempt to book sold-out event eventId={}", eventId);
+                throw new IllegalStateException("This event is sold out.");
+            }
+            if (numToBook > remaining) {
+                logger.warn("Attempt to overbook event eventId={} requested={} remaining={}", eventId, numToBook, remaining);
+                throw new IllegalArgumentException("Only " + remaining + " ticket(s) left for this event.");
+            }
+        }
+
         List<Ticket> ticketsToSave = new ArrayList<>();
         Instant bookingTime = Instant.now();
 
@@ -54,7 +70,7 @@ public class TicketService {
 
         List<Ticket> savedTickets = ticketRepository.saveAll(ticketsToSave);
         
-        event.setTicketsSold(event.getTicketsSold() + numToBook);
+        event.setTicketsSold(sold + numToBook);
         eventRepository.save(event);
 
         logger.info("{} tickets created for userId={} eventId={}", savedTickets.size(), userId, eventId);
@@ -86,6 +102,14 @@ public class TicketService {
 
         Ticket saved = ticketRepository.save(ticket);
         logger.info("Ticket cancelled id={} userId={} eventId={}", saved.getId(), userId, ticket.getEvent().getId());
+
+        // Notify user about cancellation
+        try {
+            notificationService.ticketCancelled(String.valueOf(ticket.getUser().getId()), String.valueOf(event.getId()), event.getEventName());
+        } catch (Exception ex) {
+            logger.warn("Failed to emit ticket-cancelled notification ticketId={} userId={} reason={}", saved.getId(), userId, ex.getMessage());
+        }
+
         return saved;
     }
 

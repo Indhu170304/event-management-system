@@ -130,10 +130,12 @@ public class EventService {
     @Transactional
     public void delete(Long id) {
         logger.warn("Event delete id={}", id);
-        if (!eventRepository.existsById(id)) {
-            throw new RuntimeException("Event not found");
+        Event existing = eventRepository.findById(id).orElseThrow(() -> new java.util.NoSuchElementException("Event not found"));
+        Integer sold = existing.getTicketsSold();
+        if (sold != null && sold > 0) {
+            throw new IllegalArgumentException("Cannot delete event with existing bookings. Cancel instead.");
         }
-        eventRepository.deleteById(id);
+        eventRepository.delete(existing);
         logger.info("Event deleted id={}", id);
     }
 
