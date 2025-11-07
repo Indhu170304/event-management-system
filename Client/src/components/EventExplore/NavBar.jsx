@@ -125,6 +125,7 @@ const NavBar = () => {
   const resolveLink = (n) => {
       if (n.link) return n.link;
       if (n.type === 'FEEDBACK_REMINDER') return '/tickets';
+      if (n.type === 'TICKET_CANCELLED' && n.eventId) return `/event/${n.eventId}`; // NEW handling
       if (n.eventId) return `/event/${n.eventId}`;
       return '/profile';
   };

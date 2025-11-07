@@ -18,6 +18,8 @@ const typeStyles = {
   ORG_REMINDER_T24H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   ORG_REMINDER_T1H: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   ORG_FEEDBACK_RECEIVED: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+  // NEW: ticket cancelled style (reuse cancelled palette)
+  TICKET_CANCELLED: 'bg-rose-500/15 text-rose-300 border-rose-400/30',
 };
 
 const NotificationPopup = ({ notifications = [], onClose, onItemClick, onMarkAllRead, onClearAll, anchorRef, variant = 'user' }) => {

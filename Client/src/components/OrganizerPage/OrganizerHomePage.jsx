@@ -15,6 +15,7 @@ const OrganizerHomePage = () => {
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState(''); // NEW: store delete error message to show inside modal
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
@@ -56,6 +57,7 @@ const OrganizerHomePage = () => {
   
   const handleDeleteConfirm = () => {
     setIsManageModalOpen(false); 
+    setDeleteErrorMessage(''); // reset previous error
     setIsDeleteModalOpen(true); 
   };
 
@@ -66,13 +68,21 @@ const OrganizerHomePage = () => {
 
   const handleDelete = async () => {
     try {
-      await api.delete(`/events/${selectedEvent.id}`);
-      setMyEvents(prev => prev.filter(event => event.id !== selectedEvent.id));
+      const res = await api.delete(`/events/${selectedEvent.id}`, { validateStatus: s => s < 500 });
+      if (res.status === 204) {
+        setMyEvents(prev => prev.filter(event => event.id !== selectedEvent.id));
+        setIsDeleteModalOpen(false);
+        setSelectedEvent(null);
+        setDeleteErrorMessage('');
+      } else if (res.status === 400) {
+        const msg = res?.data?.message || 'Cannot delete this event.';
+        setDeleteErrorMessage(msg);
+      } else {
+        setDeleteErrorMessage('Failed to delete event.');
+      }
     } catch (error) {
-      console.error("Failed to delete event:", error);
-    } finally {
-      setIsDeleteModalOpen(false);
-      setSelectedEvent(null);
+      const msg = error?.response?.data?.message || 'Failed to delete event.';
+      setDeleteErrorMessage(msg);
     }
   };
 
@@ -119,10 +129,11 @@ const OrganizerHomePage = () => {
       />
       <DeleteModal
         open={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
+        onClose={() => { setIsDeleteModalOpen(false); setSelectedEvent(null); setDeleteErrorMessage(''); }}
         onConfirm={handleDelete}
         title="Confirm Deletion"
         message="Are you sure? This action is permanent and cannot be undone."
+        errorMessage={deleteErrorMessage}
       />
       <DeleteModal
         open={isCancelConfirmOpen}

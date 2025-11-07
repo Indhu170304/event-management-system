@@ -1,6 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 
-const DeleteModal = ({ open, onClose, onConfirm, title, message, confirmText = 'Delete Forever' }) => {
+const DeleteModal = ({ open, onClose, onConfirm, title, message, errorMessage, confirmText = 'Delete Forever' }) => {
   if (!open) return null;
 
   return (
@@ -10,7 +10,10 @@ const DeleteModal = ({ open, onClose, onConfirm, title, message, confirmText = '
           <AlertTriangle className="h-7 w-7 text-red-400" />
         </div>
         <h4 className="text-white font-semibold text-lg">{title}</h4>
-        <p className="text-white/70 text-sm mt-1">{message}</p>
+        <p className="text-white/70 text-sm mt-1 whitespace-pre-line">{errorMessage || message}</p>
+        {errorMessage && (
+          <p className="text-xs text-red-300 mt-2">Action blocked. Consider cancelling the event instead.</p>
+        )}
         <div className="flex gap-4 mt-6">
           <button 
             onClick={onClose} 
@@ -21,6 +24,7 @@ const DeleteModal = ({ open, onClose, onConfirm, title, message, confirmText = '
           <button 
             onClick={onConfirm} 
             className="w-1/2 bg-red-600 text-white font-semibold py-2 rounded-lg hover:bg-red-500"
+            disabled={!!errorMessage}
           >
             {confirmText}
           </button>

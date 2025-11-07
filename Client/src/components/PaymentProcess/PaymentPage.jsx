@@ -68,6 +68,28 @@ const PaymentPage = () => {
   const event = state?.event;
   const isFree = Number(event?.ticketPrice || 0) <= 0;
   const isVirtual = typeof event?.location === 'string' && event.location.startsWith('http');
+  const capacity = Number(event?.capacityValue || 0);
+  const ticketsSold = Number(event?.ticketsSold || 0);
+  const remaining = capacity > 0 ? Math.max(0, capacity - ticketsSold) : 9999; // unlimited if capacity <= 0
+
+  // NEW: validation helper executed before quantity modal
+  const validatePaymentDetails = () => {
+    if (isFree) return true; // no payment method needed
+    if (selectedMethod && selectedMethod !== 'any-upi') {
+      const cvv = cvvs[selectedMethod] || '';
+      if (!/^\d{3}$/.test(cvv)) {
+        alert('Please enter a valid 3-digit CVV for the selected card.');
+        return false;
+      }
+    }
+    if (selectedMethod === 'any-upi') {
+      if (!customUpiId || !/^\w[\w.-]{1,}@\w{2,}$/.test(customUpiId)) {
+        alert('Please enter a valid UPI ID (e.g., yourname@bank).');
+        return false;
+      }
+    }
+    return true;
+  };
 
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [selectedMethod, setSelectedMethod] = useState('');
@@ -131,27 +153,20 @@ const handlePaymentSuccess = async () => {
 
 
   const proceedToPayment = () => {
+    // Guard: cannot book beyond remaining
+    if (!isVirtual && capacity > 0 && ticketQuantity > remaining) {
+      alert(`Only ${remaining} ticket(s) left for this event.`);
+      return;
+    }
     // Short-circuit payment for free events
     if (isFree) {
       setModalContent('confirmed');
       setIsModalOpen(true);
-      // Fire booking immediately
       handlePaymentSuccess();
       return;
     }
-    // Require CVV when a saved card is selected
-    if (selectedMethod && selectedMethod !== 'any-upi') {
-      const cvv = cvvs[selectedMethod] || '';
-      if (!/^\d{3}$/.test(cvv)) {
-        alert('Please enter a valid 3-digit CVV for the selected card.');
-        return;
-      }
-    }
+    // We already validated CVV/UPI before opening quantity modal; set modal based on method
     if (selectedMethod === 'any-upi') {
-      if (!customUpiId || !/^\w[\w.-]{1,}@\w{2,}$/.test(customUpiId)) {
-        alert('Please enter a valid UPI ID (e.g., yourname@bank).');
-        return;
-      }
       setModalContent('upi-id');
     } else {
       setModalContent('processing');
@@ -160,8 +175,10 @@ const handlePaymentSuccess = async () => {
   };
 
   const handleContinue = () => {
+    if (!event) return;
+    // Validate payment details BEFORE showing quantity modal or processing virtual event
+    if (!validatePaymentDetails()) return;
     if (isVirtual) {
-      // For virtual events, no quantity selection needed; default to 1
       proceedToPayment();
       return;
     }
@@ -269,7 +286,7 @@ const handlePaymentSuccess = async () => {
             onConfirm={handleQuantityConfirm}
             quantity={ticketQuantity}
             setQuantity={setTicketQuantity}
-            maxTickets={10}
+            maxTickets={capacity > 0 ? Math.min(10, remaining) : 10}
           />
         )}
         {isModalOpen && <PaymentFlowModal
