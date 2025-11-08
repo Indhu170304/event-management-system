@@ -1,5 +1,3 @@
-import React from 'react';
-
 export const inputBase = "w-full bg-white/5 border border-white/20 hover:border-white/30 rounded-lg px-3 py-2 text-sm text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-primary";
 export const selectBase = "bg-white/5 border border-white/20 hover:border-white/30 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-primary";
 const sectionCard = "bg-white/5 rounded-xl p-4 space-y-4 border border-white/10 shadow-sm";

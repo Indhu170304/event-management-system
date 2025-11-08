@@ -65,6 +65,13 @@ public class AuthService {
         final String jwt = jwtUtil.generateToken(userDetails);
         User user = userRepository.findByEmail(authRequest.getEmail())
                         .orElseThrow(()-> new RuntimeException("User Email Not Found."));
+        if (authRequest.getRole() != null && !authRequest.getRole().isBlank()) {
+            String expected = authRequest.getRole().trim().toUpperCase();
+            String actual = user.getRole() == null ? "" : user.getRole().trim().toUpperCase();
+            if (!expected.equals(actual)) {
+                throw new IllegalArgumentException("Invalid role for this portal");
+            }
+        }
         user.setPassword(null);
         logger.info("Login success email={}", authRequest.getEmail());
         return new AuthResponse(jwt, user); 

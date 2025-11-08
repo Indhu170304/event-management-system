@@ -2,6 +2,7 @@ package com.server.wehopp.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -155,7 +156,7 @@ public class AuthServiceTest {
             assertNotNull(authResponse);
             assertEquals(expectedJwt, authResponse.getJwt());
             assertEquals(existingUser.getEmail(), authResponse.getUser().getEmail());
-            assertNotNull(authResponse.getUser().getPassword());
+            assertNull(authResponse.getUser().getPassword());
 
             verify(authenticationManager).authenticate(any(UsernamePasswordAuthenticationToken.class));
             verify(jpaUserDetailService).loadUserByUsername(authRequest.getEmail());

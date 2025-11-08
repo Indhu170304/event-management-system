@@ -1,9 +1,6 @@
-import React from 'react';
-import { formatTime, formatDate } from '../../utils/formatters';
+import { formatDate } from '../../utils/formatters';
 
 const TicketSummary = ({ event }) => {
-
-  const start = formatTime(event.startTime);
   return (
     <div className="relative bg-white/5 rounded-xl border border-white/10 shadow-sm w-full mx-auto overflow-hidden">
       <div className="absolute left-1/2 top-0 bottom-0 border-white/30 transform -translate-x-1/2"></div>

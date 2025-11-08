@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import TicketModal from './TicketModal.jsx'; 
 import TicketCard from './TicketCard.jsx'; 
@@ -29,17 +28,19 @@ const MyTicketsPage = () => {
                 const userTickets = Array.isArray(ticketsResponse.data) ? ticketsResponse.data : [];
 
                 const now = new Date();
-                const upcoming = userTickets.filter(t => t.status === 'Confirmed' && new Date(`${t.event.endDate}T${t.event.endTime}`) >= now);
-                const past = userTickets.filter(t => t.status === 'Confirmed' && new Date(`${t.event.endDate}T${t.event.endTime}`) < now);
-                const cancelled = userTickets.filter(t => t.status === 'Cancelled');
+                const isEventCancelled = (t) => t.event && t.event.status === 'CANCELLED';
+                const eventEnd = (t) => new Date(`${t.event.endDate}T${t.event.endTime}`);
 
-                
+                const upcoming = userTickets.filter(t => t.status === 'Confirmed' && !isEventCancelled(t) && eventEnd(t) >= now);
+                const past = userTickets.filter(t => t.status === 'Confirmed' && !isEventCancelled(t) && eventEnd(t) < now);
+                const cancelled = userTickets.filter(t => t.status === 'Cancelled' || isEventCancelled(t));
+
                 setUpcomingTickets(upcoming);
                 setPastTickets(past);
                 setCancelledTickets(cancelled);
             }
-     catch (error) {
-          console.error("Failed to fetch tickets:", error);
+     catch (e) {
+          console.error("Failed to fetch tickets:", e);
         } finally {
           setLoading(false);
         }
@@ -49,6 +50,7 @@ const MyTicketsPage = () => {
       setLoading(false);
       setUpcomingTickets([]);
       setPastTickets([]);
+      setCancelledTickets([]);
     }
   }, [currentUser]);
   
@@ -57,23 +59,6 @@ const MyTicketsPage = () => {
     setTicketToCancel(ticket);
   }
   
-  const handleCancelTicket = async (ticketId, eventId) => {
-    setCancellingTicketId(ticketId);
-    setCancelError('');
-    try {
-        await api.delete(`/tickets/${ticketId}`, { 
-            params: { userId: currentUser.id } 
-        });
-
-        setUpcomingTickets(prev => prev.filter(t => t.id !== ticketId));
-        setSelectedTicket(null);
-    } catch (error) {
-      setCancelError('Failed to cancel ticket. Please try again.');
-    } finally {
-      setCancellingTicketId(null);
-    }
-  };
-
   const handleConfirmCancel = async () => {
     if(!ticketToCancel) return;
     setCancellingTicketId(ticketToCancel.id);
@@ -83,9 +68,10 @@ const MyTicketsPage = () => {
       const updatedTicket = res.data;
       
       setUpcomingTickets(prev => prev.filter(t => t.id !== ticketToCancel.id));
+      setPastTickets(prev => prev.filter(t => t.id !== ticketToCancel.id));
       setCancelledTickets(prev => [...prev, updatedTicket]);
-    } catch (error) {
-      console.error("Cancellation error:", error);
+    } catch (e) {
+      console.error("Cancellation error:", e);
     } finally {
       setCancellingTicketId(null);
       setTicketToCancel(null);
@@ -100,8 +86,8 @@ const MyTicketsPage = () => {
     if (!currentUser) {
       return <p className="text-center text-gray-400">Please log in to see your tickets.</p>;
     }
-    if (upcomingTickets.length === 0 && pastTickets.length === 0) {
-      return <p className="text-center text-gray-400">You have no booked tickets.</p>;
+    if (upcomingTickets.length === 0 && pastTickets.length === 0 && cancelledTickets.length === 0) {
+      return <p className="text-center text-gray-400">You have no tickets.</p>;
     }
     return (
       <div className="space-y-12">

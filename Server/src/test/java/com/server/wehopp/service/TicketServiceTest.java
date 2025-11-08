@@ -76,15 +76,13 @@ public class TicketServiceTest {
         sampleEvent = new Event();
         sampleEvent.setId(sampleEventId);
         sampleEvent.setEventName("Active Event");
-        sampleEvent.setTicketsSold(5);
-        sampleEvent.setAvailableTickets(100); 
+        sampleEvent.setTicketsSold(5); 
         sampleEvent.setStatus("ACTIVE"); 
 
         cancelledEvent = new Event();
         cancelledEvent.setId(cancelledEventId);
         cancelledEvent.setEventName("Cancelled Event");
         cancelledEvent.setTicketsSold(2);
-        cancelledEvent.setAvailableTickets(50);
         cancelledEvent.setStatus("CANCELLED"); 
 
         sampleTicket = new Ticket();

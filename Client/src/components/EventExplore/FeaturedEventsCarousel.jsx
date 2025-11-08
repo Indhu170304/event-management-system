@@ -6,10 +6,32 @@ import 'swiper/css/pagination';
 import { Link } from 'react-router-dom';
 
 const FeatureEventsCarousel = ({ events }) => {
-  
+  // Helpers to avoid timezone issues and handle missing times
+  const parseDate = (dateStr) => {
+    if (!dateStr) return null;
+    const [y, m, d] = dateStr.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  };
+  const parseDateTime = (dateStr, timeStr = '00:00:00') => {
+    const date = parseDate(dateStr);
+    if (!date) return null;
+    const [hh = '00', mm = '00', ss = '00'] = (timeStr || '00:00:00').split(':');
+    date.setHours(parseInt(hh, 10), parseInt(mm, 10), parseInt(ss, 10), 0);
+    return date;
+  };
+
+  const now = new Date();
+  const isCancelled = (e) => String(e?.status || '').toUpperCase() === 'CANCELLED';
+  const getEndDateTime = (e) => {
+    if (e?.endDate) return parseDateTime(e.endDate, e.endTime || '23:59:59');
+    if (e?.startDate) return parseDateTime(e.startDate, e.startTime || '23:59:59');
+    return now; // fallback: treat as already ended
+  };
+  const getStartDateTime = (e) => parseDateTime(e.startDate, e.startTime || '00:00:00') || now;
+
   const upcomingEvents = [...events]
-    .filter(event => new Date(event.startDate) >= new Date())
-    .sort((a, b) => new Date(a.date) - new Date(b.date))
+    .filter((event) => !isCancelled(event) && getEndDateTime(event) >= now)
+    .sort((a, b) => getStartDateTime(a) - getStartDateTime(b))
     .slice(0, 4);
 
   return (

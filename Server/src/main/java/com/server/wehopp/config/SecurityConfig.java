@@ -49,7 +49,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/users/{id}").hasAnyRole("USER", "ORGANIZER")
                 .requestMatchers(HttpMethod.PUT, "/users/{id}/change-password").hasAnyRole("USER", "ORGANIZER")
                 .requestMatchers(HttpMethod.GET, "/events").permitAll()
-                .requestMatchers(HttpMethod.GET, "/events.{id}").hasAnyRole("USER", "ORGANIZER")
+                .requestMatchers(HttpMethod.GET, "/events/{id}").hasAnyRole("USER", "ORGANIZER")
                 .requestMatchers(HttpMethod.POST, "/events").hasRole("ORGANIZER")
                 .requestMatchers(HttpMethod.PUT, "/events/{id}").hasRole("ORGANIZER")
                 .requestMatchers(HttpMethod.PATCH, "/events/{id}").hasRole("ORGANIZER")

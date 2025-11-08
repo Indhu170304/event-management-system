@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 
 const zeroPad = (num) => num.toString().padStart(2, '0');
 
@@ -31,22 +31,22 @@ function CountdownTimer({targetDate}) {
   })
 
   const TimerBox = ({ value, label }) => (
-    <div className="text-center w-16">
-      <div className="bg-white/10 rounded-lg p-3">
-        <span className="text-2xl font-semibold text-white">
+    <div className="text-center w-20 sm:w-24">
+      <div className="bg-white/10 rounded-xl px-4 py-4 sm:px-5 sm:py-5">
+        <span className="text-2xl sm:text-3xl font-semibold text-white">
           {zeroPad(value)}
         </span>
       </div>
-      <span className="block text-xs text-gray-400 mt-1.5 uppercase tracking-wide">{label}</span>
+      <span className="block text-[10px] sm:text-xs text-white/60 mt-2 uppercase tracking-widest">{label}</span>
     </div>
   );
 
   return (
-    <div className="flex justify-center gap-3 sm:gap-4 my-5">
-      <TimerBox value={timeLeft.days} label="Days" />
-      <TimerBox value={timeLeft.hours} label="Hrs" />
-      <TimerBox value={timeLeft.minutes} label="Min" />
-      <TimerBox value={timeLeft.seconds} label="Sec" />
+    <div className="flex justify-center gap-4 sm:gap-6 my-4 sm:my-6">
+      <TimerBox value={timeLeft.days} label="DAYS" />
+      <TimerBox value={timeLeft.hours} label="HRS" />
+      <TimerBox value={timeLeft.minutes} label="MIN" />
+      <TimerBox value={timeLeft.seconds} label="SEC" />
     </div>
   )
 }

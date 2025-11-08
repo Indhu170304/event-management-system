@@ -15,6 +15,7 @@ const OrganizerHomePage = () => {
   const [isManageModalOpen, setIsManageModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [isCancelConfirmOpen, setIsCancelConfirmOpen] = useState(false);
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState(''); // NEW: store delete error message to show inside modal
   const { currentUser } = useAuth();
   const navigate = useNavigate();
 
@@ -56,6 +57,7 @@ const OrganizerHomePage = () => {
   
   const handleDeleteConfirm = () => {
     setIsManageModalOpen(false); 
+    setDeleteErrorMessage(''); // reset previous error
     setIsDeleteModalOpen(true); 
   };
 
@@ -66,13 +68,21 @@ const OrganizerHomePage = () => {
 
   const handleDelete = async () => {
     try {
-      await api.delete(`/events/${selectedEvent.id}`);
-      setMyEvents(prev => prev.filter(event => event.id !== selectedEvent.id));
+      const res = await api.delete(`/events/${selectedEvent.id}`, { validateStatus: s => s < 500 });
+      if (res.status === 204) {
+        setMyEvents(prev => prev.filter(event => event.id !== selectedEvent.id));
+        setIsDeleteModalOpen(false);
+        setSelectedEvent(null);
+        setDeleteErrorMessage('');
+      } else if (res.status === 400) {
+        const msg = res?.data?.message || 'Cannot delete this event.';
+        setDeleteErrorMessage(msg);
+      } else {
+        setDeleteErrorMessage('Failed to delete event.');
+      }
     } catch (error) {
-      console.error("Failed to delete event:", error);
-    } finally {
-      setIsDeleteModalOpen(false);
-      setSelectedEvent(null);
+      const msg = error?.response?.data?.message || 'Failed to delete event.';
+      setDeleteErrorMessage(msg);
     }
   };
 
@@ -90,18 +100,18 @@ const OrganizerHomePage = () => {
 
   return (
     <>
-    <div className="bg-[##1f0736] min-h-screen">
+    <div className="bg-[#1f0736] min-h-screen">
     <div className="absolute top-0 left-0 w-full z-20">
         <OrgNav />
     </div>
 
       <main className="relative z-10 max-w-5xl mx-auto py-24 px-4">
-        <div className="flex items-center gap-2 p-1 bg-slate-200 rounded-lg w-fit mb-8">
-          <button onClick={() => setActiveTab('upcoming')} className={`px-4 py-1.5 rounded-md text-sm font-semibold ${activeTab === 'upcoming' ? 'bg-white text-slate-800 shadow' : 'text-slate-600'}`}>Upcoming</button>
-          <button onClick={() => setActiveTab('past')} className={`px-4 py-1.5 rounded-md text-sm font-semibold ${activeTab === 'past' ? 'bg-white text-slate-800 shadow' : 'text-slate-600'}`}>Past</button>
+        <div className="flex items-center gap-2 p-1 bg-white/5 border border-white/10 rounded-lg w-fit mb-8">
+          <button onClick={() => setActiveTab('upcoming')} className={`px-4 py-1.5 rounded-md text-sm font-semibold transition ${activeTab === 'upcoming' ? 'bg-accent text-white shadow' : 'text-white/80 hover:bg-white/5'}`}>Upcoming</button>
+          <button onClick={() => setActiveTab('past')} className={`px-4 py-1.5 rounded-md text-sm font-semibold transition ${activeTab === 'past' ? 'bg-accent text-white shadow' : 'text-white/80 hover:bg-white/5'}`}>Past</button>
         </div>
         <div className='space-y-6 flex flex-col'>
-        {loading ? <p>Loading events...</p> : 
+        {loading ? <p className="text-white/70">Loading events...</p> : 
         (activeTab === 'upcoming' ? 
           upcomingEvents.map(event => <OrganizerEventCard key={event.id} event={event} onManageClick={openManageModal} />)
           : pastEvents.map(event => <OrganizerEventCard key={event.id} event={event} isPast={true} />)
@@ -119,10 +129,11 @@ const OrganizerHomePage = () => {
       />
       <DeleteModal
         open={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
+        onClose={() => { setIsDeleteModalOpen(false); setSelectedEvent(null); setDeleteErrorMessage(''); }}
         onConfirm={handleDelete}
         title="Confirm Deletion"
         message="Are you sure? This action is permanent and cannot be undone."
+        errorMessage={deleteErrorMessage}
       />
       <DeleteModal
         open={isCancelConfirmOpen}

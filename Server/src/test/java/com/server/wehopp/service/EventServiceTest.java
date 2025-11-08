@@ -89,7 +89,6 @@ public class EventServiceTest {
         incomingEvent.setOrganizer("New Organizer");
         incomingEvent.setImageData("newimagedata");
         incomingEvent.setTicketsSold(0); 
-        incomingEvent.setIsRegistered(false); 
     }
 
     @Nested
@@ -213,7 +212,6 @@ public class EventServiceTest {
             Event nonMeaningfulIncoming = new Event();
 
             nonMeaningfulIncoming.setTicketsSold(25); 
-            nonMeaningfulIncoming.setIsRegistered(true);
 
             when(eventRepository.findById(existingEvent.getId())).thenReturn(Optional.of(existingEvent));
             when(eventRepository.save(any(Event.class))).thenAnswer(inv -> inv.getArgument(0));

@@ -1,5 +1,3 @@
-import React from 'react';
-
 const Avatar = ({ name, size = 'small' }) => {
   const initial = name ? name.charAt(0).toUpperCase() : '?';
   const sizeClasses = {

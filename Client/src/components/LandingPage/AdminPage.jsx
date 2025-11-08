@@ -1,9 +1,9 @@
-import { Box, CalendarDays, Eye, EyeOff, Ticket } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+/* eslint-disable no-useless-escape */
+import { CalendarDays, Eye, EyeOff, Ticket } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import axios from 'axios';
-import {Link, useLocation} from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 
@@ -46,7 +46,7 @@ const PasswordField = ({ id, label, showPassword, setShowPassword, formik }) => 
     </div>
 );
 
-const AdminPage = ({ initialMode }) => {
+const AdminPage = ({ initialMode = 'login' }) => {
     const [isLogin, setIsLogin] = useState(initialMode === 'login');
     const { login, register } = useAuth();
     const location = useLocation();
@@ -62,9 +62,11 @@ const AdminPage = ({ initialMode }) => {
         secondaryAccent:'#c10555'
     };
 
-    // useEffect(() => {
-    //     setIsLogin(location.pathname === '/organizer-login');
-    // }, [location]);
+    useEffect(() => {
+        if (location?.pathname) {
+            setIsLogin(location.pathname === '/organizer-login');
+        }
+    }, [location]);
 
     const formik = useFormik({
         initialValues: { username: '', email: '', phone: '', password: '', confirmPassword: '' },
@@ -79,6 +81,7 @@ const AdminPage = ({ initialMode }) => {
                 result = await register(values, 'ORGANIZER');
                 if (result.success) {
                     resetForm();
+                    setAuthMessage(result.message || 'Registration successful! Please log in.');
                     setIsLogin(true);
                 }
             }
@@ -170,7 +173,6 @@ const AdminPage = ({ initialMode }) => {
 
     
 };
-
 
 
 

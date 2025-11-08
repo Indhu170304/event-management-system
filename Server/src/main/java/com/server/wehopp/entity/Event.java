@@ -43,8 +43,8 @@ public class Event {
     
     private String locationType;
 
-    
-    private Integer ticketPrice;
+
+    private int ticketPrice;
 
     
     private int capacityValue;
@@ -56,8 +56,6 @@ public class Event {
 
     
     private Integer ticketsSold = 0;
-    private Boolean isRegistered = false;
-    private int availableTickets;
 
     
     @Lob
@@ -67,7 +65,5 @@ public class Event {
     private String status = "ACTIVE";
     private Instant cancelledAt;
     private Instant updatedAt;
-
-    
 
 }

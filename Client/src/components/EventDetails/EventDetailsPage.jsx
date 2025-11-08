@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../utils/api'; 
 import {useAuth} from '../../context/AuthContext'
@@ -7,7 +6,6 @@ import NavBar from '../EventExplore/NavBar';
 import { getTicketStatus } from '../../utils/formatters';
 import placeholder from '../../assets/thumbnail.jpg';
 import AlreadyBookedModal from './AlreadyBookedModal';
-import axios from 'axios';
 
 const EventDetailPage = () => {
   const { id } = useParams();
@@ -118,9 +116,6 @@ const EventDetailPage = () => {
                {isVirtual ? (
                                 <>
                                     <p className="font-semibold text-sky-400 mb-2">This is a virtual event.</p>
-                                    <a href={event.location} target="_blank" rel="noopener noreferrer" className="inline-block bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm">
-                                        Join Event
-                                    </a>
                                 </>
                             ) : (
                                 <>
@@ -161,10 +156,9 @@ const EventDetailPage = () => {
               <button disabled className="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg cursor-not-allowed">
                 Sold Out</button>
             ) : (
-              <Link to="/payment" state={{ event }} className='flex'>
-                <button className="w-full bg-secondary-accent hover:bg-white/20 text-white font-bold py-3 px-4 rounded-lg transition-colors">
-                Book Tickets</button>
-              </Link>
+              <button onClick={handleBookClick} className="w-full bg-secondary-accent hover:bg-white/20 text-white font-bold py-3 px-4 rounded-lg transition-colors">
+                Book Tickets
+              </button>
             )
           }
           

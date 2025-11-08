@@ -61,18 +61,19 @@ export const getTicketStatus = (event) => {
     if (!event) {
     return { text: 'Checking...', color: 'bg-gray-500', isSoldOut: true };
   }
+
+  const capacity = Number(event.capacityValue);
+  const ticketsSold = Number(event.ticketsSold || 0);
   
-  if (event.capacityType !== 'limited' || !event.capacityValue) {
+  if (capacity === 0) {
     return { text: 'Available', color: 'bg-green-500', isSoldOut: false };
   }
 
-  const ticketsSold = event.ticketsSold || 0;
-  const capacity = event.capacityValue;
   if (ticketsSold >= capacity) {
     return { text: 'Sold Out', color: 'bg-red-500', isSoldOut: true };
   }
   const percentageSold = (ticketsSold / capacity) * 100;
-  if (percentageSold > 50) {
+  if (percentageSold >= 50) {
     return { text: 'Booking Fast', color: 'bg-amber-500', isSoldOut: false };
   }
   return { text: 'Available', color: 'bg-green-500', isSoldOut: false };

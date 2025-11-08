@@ -66,7 +66,7 @@ public class NotificationScheduler {
             Instant start = toInstant(ev.getStartDate(), ev.getStartTime());
             if (start == null) continue;
 
-             List<String> userIds = ticketService.findUserIdsByEventId(ev.getId());
+            List<String> userIds = ticketService.findUserIdsByEventId(ev.getId());
             String eventId = String.valueOf(ev.getId());
 
             boolean t24Window = isWithinWindow(now, start.minus(Duration.ofHours(24)), Duration.ofMinutes(2));
@@ -94,16 +94,11 @@ public class NotificationScheduler {
                     notificationService.orgStartingIn1h(orgId, eventId, ev.getEventName());
                     logger.info("Sent organizer 1h reminder organizerId={} eventId={}", orgId, eventId);
                 }
-                // If any feedback exists, notify organizer once
-                if (feedbackService.hasAnyFeedback(ev.getId()) && !notificationService.exists(orgId, "ORG_FEEDBACK_RECEIVED", orgLink)) {
-                    notificationService.orgFeedbackReceived(orgId, eventId, ev.getEventName());
-                    logger.info("Notified organizer about feedback organizerId={} eventId={}", orgId, eventId);
-                }
             }
         }
     }
 
-  @Scheduled(fixedDelay = 60000) // 1 hour
+  @Scheduled(fixedDelay = 60000)
     public void sendFeedbackReminders() {
         Instant now = Instant.now();
         logger.debug("Scheduler tick sendFeedbackReminders at {}", now);
@@ -113,20 +108,18 @@ public class NotificationScheduler {
             Instant eventEnd = toInstant(event.getEndDate(), event.getEndTime());
             if (eventEnd == null) continue;
 
-            Duration timeSinceEnd = Duration.between(eventEnd, now);
-            if (timeSinceEnd.toHours() >= 1 && timeSinceEnd.toHours() <= 24) {
-                
+            // Send immediately once the event has ended (runs within ~1 minute due to scheduler)
+            if (!now.isBefore(eventEnd)) {
                 List<String> userIds = ticketService.findUserIdsByEventId(event.getId());
-                String eventIdStr = String.valueOf(event.getId()); // Get eventId as String
+                String eventIdStr = String.valueOf(event.getId());
 
                 for (String userId : userIds) {
-                    
-                    // ✅ FIX: Parse userId to Long for the feedback check.
+                    // Parse userId to Long for the feedback check.
                     boolean hasFeedback = feedbackService.hasFeedback(Long.parseLong(userId), event.getId());
-                    
-                    // ✅ FIX: Pass eventId as a String.
+
+                    // Ensure we only notify once per user per event.
                     boolean reminderExists = notificationService.existsForEvent(userId, "FEEDBACK_REMINDER", eventIdStr);
-                    
+
                     if (!hasFeedback && !reminderExists) {
                         notificationService.feedbackReminder(userId, eventIdStr, event.getEventName());
                         logger.info("Sent feedback reminder userId={} eventId={}", userId, eventIdStr);

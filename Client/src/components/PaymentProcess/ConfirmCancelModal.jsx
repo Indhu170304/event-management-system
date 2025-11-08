@@ -1,5 +1,3 @@
-import React from 'react';
-
 const ConfirmCancelModal = ({ open, onClose, onConfirm, title, message, isLoading, error }) => {
   if (!open) return null;
 

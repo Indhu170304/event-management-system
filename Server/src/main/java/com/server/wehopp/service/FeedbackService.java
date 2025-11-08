@@ -29,6 +29,9 @@ public class FeedbackService {
     @Autowired
     private UserRepository userRepository;
 
+    @Autowired
+    private NotificationService notificationService;
+
     private static final Logger logger = LoggerFactory.getLogger(FeedbackService.class);
 
     public Feedback submitFeedback(FeedbackRequestDTO request) {
@@ -45,6 +48,17 @@ public class FeedbackService {
 
         Feedback saved = feedbackRepository.save(feedback);
         logger.info("Feedback submitted id={} eventId={} userId={} rating={}", saved.getId(), request.getEventId(), request.getUserId(), request.getRating());
+
+        // Instant organizer notification on feedback submit (one-time per event)
+        String organizerId = event.getOrganizerId();
+        if (organizerId != null && !organizerId.isBlank()) {
+            String eventIdStr = String.valueOf(event.getId());
+            String orgLink = "/organizer/event/" + eventIdStr + "/analytics";
+            if (!notificationService.exists(organizerId, "ORG_FEEDBACK_RECEIVED", orgLink)) {
+                notificationService.orgFeedbackReceived(organizerId, eventIdStr, event.getEventName());
+                logger.info("Organizer notified for feedback organizerId={} eventId={} ", organizerId, eventIdStr);
+            }
+        }
         return saved;
     }
 

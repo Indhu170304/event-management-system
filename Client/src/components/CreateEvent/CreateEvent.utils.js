@@ -1,3 +1,23 @@
+export const CATEGORIES = [
+  'Corporate & Business',
+  'Social',
+  'Educational',
+  'Entertainment & Arts',
+  'Cultural & Festival',
+  'Sports',
+  'Virtual',
+];
+
+export const TICKET_OPTS = [
+  ['free', 'Free'],
+  ['paid', 'Paid'],
+];
+
+export const CAPACITY_OPTS = [
+  ['unlimited', 'Unlimited'],
+  ['limited', 'Limited'],
+];
+
 export const DEFAULT_FORM = {
   eventName: '',
   uploadedImage: null,
@@ -30,23 +50,6 @@ export const mapEventToForm = (e = {}) => ({
   capacityValue: e.capacityValue ?? '',
   category: e.category || '',
   locationType: e.locationType || 'physical',
-});
-
-export const pickComparable = (o) => ({
-  eventName: o.eventName,
-  uploadedImage: o.uploadedImage,
-  startDate: o.startDate,
-  startTime: o.startTime,
-  endDate: o.endDate,
-  endTime: o.endTime,
-  location: o.location,
-  description: o.description,
-  ticketType: o.ticketType,
-  ticketPrice: o.ticketPrice,
-  capacityType: o.capacityType,
-  capacityValue: o.capacityValue,
-  category: o.category,
-  locationType: o.locationType,
 });
 
 export const validateForm = (f) => {

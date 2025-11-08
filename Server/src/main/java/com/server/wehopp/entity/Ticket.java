@@ -7,6 +7,9 @@ import lombok.Data;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
+
 
 @Data
 @Entity
@@ -24,10 +27,11 @@ public class Ticket {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "event_id", nullable = false)
-    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // Prevents serialization issues
+    @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) 
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Event event;
 
     private Instant bookingDate;
-    private String status; // e.g., "Confirmed", "Cancelled"
+    private String status; 
 
 }
