@@ -35,6 +35,7 @@ export const AuthProvider = ({ children }) => {
             sessionStorage.removeItem('wehopp_user')
         }
     }, [currentUser]);
+   
     const login = async (values, role) => {
         try {
             const response = await api.post(`/auth/login`, {
